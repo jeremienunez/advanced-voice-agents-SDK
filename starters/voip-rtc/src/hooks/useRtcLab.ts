@@ -19,8 +19,15 @@ import {
   useMicrophoneDiagnostic,
 } from "./useMicrophoneDiagnostic.js";
 
-export function useRtcLab(compiledAgent: CompiledAgentSummary | null) {
-  const [snapshot, setSnapshot] = useState(initialSnapshot);
+const NO_EVENTS: EventLogEntry[] = [];
+
+export function useRtcLab(
+  compiledAgent: CompiledAgentSummary | null,
+  /** Changes when the person picks another agent. */
+  agentChoice: number,
+) {
+  const [callSnapshot, setCallSnapshot] = useState(initialSnapshot);
+  const [calledChoice, setCalledChoice] = useState(agentChoice);
   const [provider, setProvider] = useState<VoiceProvider>("gemini");
   const [model, setModel] = useState("");
   const [voice, setVoice] = useState("");
@@ -47,7 +54,7 @@ export function useRtcLab(compiledAgent: CompiledAgentSummary | null) {
       getWsUrl: () => wsUrl,
       audioMode,
       callbacks: {
-        onSnapshot: setSnapshot,
+        onSnapshot: setCallSnapshot,
         onMessage: (message) => {
           setEvents((current) => recordMessage(current, message));
         },
@@ -112,11 +119,13 @@ export function useRtcLab(compiledAgent: CompiledAgentSummary | null) {
     runtimeConfig?.providers ?? createFallbackRuntimeProviders();
   const selectedProvider =
     providerOptions.find((item) => item.id === provider) ?? providerOptions[0];
-  const isActive = isCallActive(snapshot.state);
+  const isActive = isCallActive(callSnapshot.state);
+  /* a finished call stays on screen until another agent is picked */
+  const isTheirCall = isActive || calledChoice === agentChoice;
   const canStart = Boolean(selectedProvider?.enabled) && !isActive;
 
   return {
-    snapshot,
+    snapshot: isTheirCall ? callSnapshot : initialSnapshot,
     provider,
     setProvider,
     model,
@@ -129,7 +138,7 @@ export function useRtcLab(compiledAgent: CompiledAgentSummary | null) {
     setWsUrl,
     runtimeConfig,
     configError,
-    events,
+    events: isTheirCall ? events : NO_EVENTS,
     client,
     microphoneDiagnostic,
     runMicrophoneDiagnostic,
@@ -137,13 +146,16 @@ export function useRtcLab(compiledAgent: CompiledAgentSummary | null) {
     selectedProvider,
     isActive,
     canStart,
-    startRtc: () =>
-      client.connect({
+    startRtc: () => {
+      if (!isTheirCall) setEvents(NO_EVENTS);
+      setCalledChoice(agentChoice);
+      return client.connect({
         provider,
         model,
         voice,
         agent: compiledAgent?.draftId,
-      }),
+      });
+    },
   };
 }
 

@@ -46,6 +46,7 @@ try {
     await scenarioIncompleteFormShowsWhatIsMissing(browser, siteUrl),
     await scenarioApprovedActionReachesTheConversation(browser, siteUrl),
     await scenarioRejectedActionIsReported(browser, siteUrl),
+    await scenarioAnotherAgentStartsWithAnEmptyCall(browser, siteUrl),
   ];
   console.log(JSON.stringify({ status: "ok", results }, null, 2));
 } finally {
@@ -122,6 +123,40 @@ async function scenarioRejectedActionIsReported(browser: Browser, siteUrl: strin
   assertNoProblems(problems);
   await page.context().close();
   return "rejected-action-is-reported-and-not-run";
+}
+
+async function scenarioAnotherAgentStartsWithAnEmptyCall(browser: Browser, siteUrl: string) {
+  const { page, problems } = await openPage(browser);
+  await startSilentSession(page, siteUrl);
+  await page.getByRole("article", { name: /asks to run/ }).getByRole("button", { name: "Reject" }).click();
+  await transcriptLine(page, "rejected").waitFor();
+  await page.getByRole("button", { name: "End", exact: true }).click();
+  await page.locator(".callRecap").waitFor();
+
+  /* the server now knows one agent more, as when the builder saves a draft */
+  const second = { draftId: "second-agent", publicAgentName: "Second Agent" };
+  await page.route("**/builder/agents", async (route) => {
+    const response = await route.fetch();
+    const { agents, ...rest } = await response.json();
+    await route.fulfill({ response, json: { ...rest, agents: [...agents, { ...agents[0], ...second }] } });
+  });
+  await page.route("**/builder/session", async (route) => {
+    const response = await route.fetch({ method: "GET", postData: undefined });
+    const session = await response.json();
+    await route.fulfill({ response, json: { ...session, artifact: { ...session.artifact, ...second } } });
+  });
+  const menu = page.getByRole("navigation");
+  await menu.getByRole("button", { name: "Agents" }).click();
+  await page.locator(".agentRow", { hasText: second.publicAgentName }).click();
+  await page.getByRole("button", { name: "Call", exact: true }).last().click();
+
+  await page.getByRole("heading", { name: second.publicAgentName }).waitFor();
+  assert.equal(await page.locator(".turn").count(), 0, "a transcript belongs to the agent who spoke");
+  assert.equal(await page.locator(".callRecap").count(), 0, "and so does its recap");
+
+  assertNoProblems(problems);
+  await page.context().close();
+  return "another-agent-starts-with-an-empty-call";
 }
 
 async function startSilentSession(page: Page, siteUrl: string): Promise<void> {
