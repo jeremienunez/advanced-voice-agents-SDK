@@ -1,5 +1,33 @@
 # Changelog
 
+## feat: formulaires du studio en mouvement
+
+Status: implemented
+Date: 2026-12-22
+
+### Intent
+
+Un mouvement dans un formulaire doit dire quelque chose: d'ou l'on vient, ce
+qui manque, ce qui vient de s'ouvrir. Rien ne bouge pour decorer.
+
+### Changement de comportement
+
+- Un seul anneau de focus par formulaire: il glisse d'un champ a l'autre, et
+  nait au point touche au premier clic.
+- Une erreur apparait quand on quitte le champ ou a l'envoi, jamais pendant la
+  frappe, et disparait des que c'est corrige.
+- Le bouton d'envoi n'est plus grise quand le formulaire est incomplet: il
+  mene au premier champ a remplir.
+- Le choix segmente et les sections repliables s'ouvrent sans fondu ni saut.
+- `prefers-reduced-motion` garde les etats et retire les trajets.
+
+### Journal
+
+- Starter: `components/ui/MotionForm.tsx`, `field-ring.ts`, `use-field-error.ts`,
+  `field-validity.ts`, `FieldMessage.tsx`, `styles/form-motion.css`.
+- Tests: le parcours navigateur envoie un formulaire incomplet et verifie que
+  le focus et les messages montrent ce qui manque.
+
 ## feat: habillage "Cinema" et pistes d'activite pour le studio
 
 Status: implemented

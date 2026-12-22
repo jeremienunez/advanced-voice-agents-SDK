@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { Button } from "../../components/ui/Button.js";
 import { Disclosure } from "../../components/ui/Disclosure.js";
+import { MotionForm } from "../../components/ui/MotionForm.js";
 import { Notice } from "../../components/ui/Notice.js";
 import { useSetup } from "../../hooks/useSetup.js";
 import { DependencyList } from "./DependencyList.js";
@@ -54,12 +55,9 @@ export const SetupPage = memo(function SetupPage({ apiBase }: { apiBase: string 
               <RequirementList requirements={requirements} />
             </section>
 
-            <form
+            <MotionForm
               className="panelSection"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void setup.save(valuesToSave(state, values));
-              }}
+              onSubmit={() => void setup.save(valuesToSave(state, values))}
             >
               <h2>Keys and settings</h2>
               <p>
@@ -101,7 +99,7 @@ export const SetupPage = memo(function SetupPage({ apiBase }: { apiBase: string 
                   {busy === "save" ? "Saving…" : "Save settings"}
                 </Button>
               </div>
-            </form>
+            </MotionForm>
           </div>
 
           <aside className="setupAside">

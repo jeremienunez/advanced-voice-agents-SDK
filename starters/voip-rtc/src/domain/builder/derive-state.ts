@@ -43,11 +43,6 @@ export function deriveBuilderState({
       draft?.promptParts.final ??
       draft?.promptParts.part1 ??
       "The prompt appears once the behavior is drafted.",
-    canAnalyze:
-      form.builderFirstName.trim().length > 0 &&
-      form.builderLastName.trim().length > 0 &&
-      form.publicAgentName.trim().length > 0 &&
-      form.intent.trim().length > 0,
     canPlanKnowledge: Boolean(draft) && documents.length > 0,
     knowledgeBlocked: config ? !config.availability.knowledgeStore : true,
     databaseBlocked,

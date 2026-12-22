@@ -43,6 +43,7 @@ try {
 
   const results = [
     await scenarioEveryModeRenders(browser, siteUrl),
+    await scenarioIncompleteFormShowsWhatIsMissing(browser, siteUrl),
     await scenarioApprovedActionReachesTheConversation(browser, siteUrl),
     await scenarioRejectedActionIsReported(browser, siteUrl),
   ];
@@ -61,6 +62,24 @@ async function scenarioEveryModeRenders(browser: Browser, siteUrl: string) {
   assertNoProblems(problems);
   await page.context().close();
   return "every-mode-renders-without-browser-errors";
+}
+
+async function scenarioIncompleteFormShowsWhatIsMissing(browser: Browser, siteUrl: string) {
+  const { page, problems } = await openPage(browser);
+  await page.goto(`${siteUrl}/?mode=builder`);
+  const name = page.getByLabel("Agent name");
+  const purpose = page.getByLabel("What should it do?");
+  await name.fill("Route Concierge");
+  await page.getByRole("button", { name: "Draft the behavior" }).click();
+  /* nothing is sent, and the keyboard is already where it has to be */
+  await page.waitForFunction(() => document.activeElement?.getAttribute("name") === "intent");
+  assert.equal(await purpose.getAttribute("aria-invalid"), "true");
+  assert.equal(await name.getAttribute("aria-invalid"), null);
+  await purpose.fill("Help callers plan a day.");
+  assert.equal(await purpose.getAttribute("aria-invalid"), null, "a corrected field is cleared at once");
+  assertNoProblems(problems);
+  await page.context().close();
+  return "incomplete-form-shows-what-is-missing";
 }
 
 async function scenarioApprovedActionReachesTheConversation(

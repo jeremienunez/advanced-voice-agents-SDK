@@ -208,6 +208,28 @@
   padding: 4px 0 20px;
 }
 
+/* the room opens first, then what goes in it */
+@supports (interpolate-size: allow-keywords) {
+  .disclosure {
+    interpolate-size: allow-keywords;
+  }
+
+  .disclosure::details-content {
+    height: 0;
+    overflow: clip;
+    /* the ring of a field stands a little outside */
+    overflow-clip-margin: 8px;
+    opacity: 0;
+    transition: height 150ms var(--glide), opacity 90ms, content-visibility 150ms allow-discrete;
+  }
+
+  .disclosure[open]::details-content {
+    height: auto;
+    opacity: 1;
+    transition: height 300ms var(--glide), opacity 180ms linear 80ms, content-visibility 300ms allow-discrete;
+  }
+}
+
 /* ─── Page frame shared by every screen but the call ─── */
 .page {
   display: grid;

@@ -137,17 +137,14 @@
 }
 
 .studioRailFoot .segmented {
-  background: var(--panel-deep);
+  --segment: var(--panel-deep);
+  --on-segment: var(--on-deep-muted);
+  --chosen: var(--on-deep);
+  --on-chosen: var(--panel-deep);
 }
 
-.studioRailFoot .segmented button {
+.studioRailFoot .segmented :is(button, span) {
   padding: 0 9px;
-  color: var(--on-deep-muted);
-}
-
-.studioRailFoot .segmented button[aria-pressed="true"] {
-  background: var(--on-deep);
-  color: var(--panel-deep);
 }
 
 .studioRailFoot .btn.ghost,

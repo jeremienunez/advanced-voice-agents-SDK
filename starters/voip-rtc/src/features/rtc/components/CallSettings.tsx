@@ -1,5 +1,6 @@
 import type { BrowserVoiceAudioMode } from "@voiceagentsdk/core/client/browser";
 import { Button } from "../../../components/ui/Button.js";
+import { MotionForm } from "../../../components/ui/MotionForm.js";
 import { SelectField } from "../../../components/ui/SelectField.js";
 import { TextField } from "../../../components/ui/TextField.js";
 import type { MicrophoneDiagnosticReport } from "../../../domain/runtime/microphone.js";
@@ -15,7 +16,7 @@ export function CallSettings({
   const selected = call.selectedProvider;
   const locked = !selected?.enabled;
   return (
-    <div className="callSettings">
+    <MotionForm className="callSettings">
       <div className="fieldGrid">
         <SelectField
           label="Provider"
@@ -75,7 +76,7 @@ export function CallSettings({
         </Button>
         <p role="status">{microphoneSummary(call.microphoneDiagnostic)}</p>
       </div>
-    </div>
+    </MotionForm>
   );
 }
 
