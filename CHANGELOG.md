@@ -32,6 +32,8 @@ connexion, le present au bord droit.
 
 ## feat: studio du starter repense autour de quatre ecrans
 
+## fix: approuver exactement ce qui sera execute
+
 Status: implemented
 Date: 2026-12-22
 
@@ -57,6 +59,21 @@ informations sur plusieurs ecrans et n'etait pas utilisable sur telephone.
 - Starter: `pnpm demo`, studio complet sans serveur ni cle.
 - Tests: navigation, modele de l'ecran d'appel et de la page Setup; le parcours
   navigateur suit les nouveaux ecrans.
+
+### Journal
+
+- Quand `validateArguments` complete ou reecrit les arguments d'un outil, la
+  demande d'approbation montre maintenant les arguments enregistres, ceux qui
+  seront executes, et non plus ceux envoyes par le modele. Le resultat
+  `confirmation_required` les porte dans `arguments`.
+- `multipleOf` compare des decimaux exacts: `1000000000.5` n'est plus accepte
+  comme multiple de 1, et `1234567.89` reste un multiple de 0.01.
+
+### Validation
+
+- `test:tool-confirmation-loop:bdd` et `test:tool-argument-schema:bdd`: les
+  nouveaux cas echouent sur le code precedent.
+- `pnpm audit:solid`, `pnpm audit:browser`, `pnpm pack:dry-run` OK
 
 ## feat: boucles de session et de confirmation completes
 
