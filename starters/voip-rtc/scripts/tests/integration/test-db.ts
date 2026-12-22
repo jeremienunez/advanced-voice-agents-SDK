@@ -1,18 +1,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import postgres from "postgres";
+import { loadStarterEnv } from "../shared/env.js";
 
 type JsonRecord = Record<string, unknown>;
 
-const root = new URL("../../../", import.meta.url).pathname;
-const starterRoot = new URL("../", import.meta.url).pathname;
-
-const env = {
-  ...(await readDotEnv(new URL("../../../.env", import.meta.url))),
-  ...(await readDotEnv(new URL("../.env", import.meta.url))),
-  ...(await readDotEnv(new URL("../.env.local", import.meta.url))),
-  ...process.env,
-};
+const starterRoot = new URL("../../../", import.meta.url).pathname;
+const env = await loadStarterEnv();
 
 const databaseUrl = env.DATABASE_URL;
 if (!databaseUrl) {
@@ -82,7 +76,7 @@ try {
 
   const result = {
     status: "ok",
-    root,
+    starterRoot,
     activeDraftId,
     targetDraftId,
     schemaName,
@@ -116,23 +110,6 @@ try {
   console.log(JSON.stringify(result, null, 2));
 } finally {
   await sql.end();
-}
-
-async function readDotEnv(url: URL): Promise<Record<string, string>> {
-  const file = Bun.file(url);
-  if (!(await file.exists())) return {};
-  const envFile: Record<string, string> = {};
-  const text = await file.text();
-  for (const rawLine of text.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (!line || line.startsWith("#")) continue;
-    const separatorIndex = line.indexOf("=");
-    if (separatorIndex <= 0) continue;
-    const key = line.slice(0, separatorIndex).trim();
-    const value = line.slice(separatorIndex + 1).trim();
-    envFile[key] = value.replace(/^["']|["']$/g, "");
-  }
-  return envFile;
 }
 
 function readJson(path: string): unknown {

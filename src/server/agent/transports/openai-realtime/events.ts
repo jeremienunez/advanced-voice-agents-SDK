@@ -17,6 +17,11 @@ export interface OpenAIRealtimeEventState {
   currentResponseId: string | null;
   currentItemId: string | null;
   lastAudioEndMs: number | null;
+  /** OpenAI refuses "response.create" while another response is running, so a
+      tool result that lands meanwhile queues its response here. */
+  isResponding: boolean;
+  isResponseQueued: boolean;
+  createQueuedResponse: () => void;
   audioBuffer: AudioBuffer;
   functionCallArgs: Map<string, string>;
   handlers: OpenAIEventHandlers;
@@ -152,6 +157,7 @@ function handleResponseCreated(
   raw: Record<string, unknown>,
   state: OpenAIRealtimeEventState,
 ): void {
+  state.isResponding = true;
   state.currentResponseId = (raw.response as { id: string })?.id ?? null;
   state.logger.info("Response created", {
     responseId: state.currentResponseId,
@@ -200,6 +206,11 @@ function handleResponseDone(
       state.handlers.onResponseCancelled?.(responseId);
     }
     state.handlers.onResponseCompleted?.(responseId);
+  }
+  state.isResponding = false;
+  if (state.isResponseQueued) {
+    state.isResponseQueued = false;
+    state.createQueuedResponse();
   }
 }
 

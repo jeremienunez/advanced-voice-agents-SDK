@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { environmentBoundTests, qualityMatrix } from "../../quality/matrix.js";
 
 type JsonRecord = Record<string, unknown>;
 
@@ -8,6 +9,7 @@ const results = [
   scenarioPackageIsPublicAlpha(),
   scenarioPackageMetadataIsPublishable(),
   scenarioPackageFilesStayCoreOnly(),
+  scenarioEveryTestBelongsToTheQualityMatrix(),
 ];
 
 console.log(JSON.stringify({ status: "ok", results }, null, 2));
@@ -49,6 +51,17 @@ function scenarioPackageFilesStayCoreOnly(): string {
   assert(!files.some((entry) => entry.startsWith("docs/")), "package must not publish internal docs");
   assert(!files.some((entry) => entry.startsWith("examples")), "package must not publish examples");
   return "package-files-stay-core-only";
+}
+
+function scenarioEveryTestBelongsToTheQualityMatrix(): string {
+  const gated = new Set([
+    ...Object.values(qualityMatrix).flat(),
+    ...environmentBoundTests,
+  ]);
+  const forgotten = Object.keys(asRecord(pkg.scripts))
+    .filter((name) => name.startsWith("test:") && !gated.has(name));
+  assert(forgotten.length === 0, `tests that no suite runs: ${forgotten.join(", ")}`);
+  return "every-test-belongs-to-the-quality-matrix";
 }
 
 function asRecord(value: unknown): JsonRecord {

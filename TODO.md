@@ -72,7 +72,7 @@ Ces points restent P0 car ils ne dependent pas d'une auth proprietaire:
 
 - server-owned prompt policy reste suffix final apres learning;
 - modele ne peut pas confirmer lui-meme une action tool;
-- `ToolExecutionPolicyEngine` applique schema basique, timeout, quotas, confirmation, side effects, audit et redaction;
+- `ToolExecutionPolicyEngine` applique schema, timeout, quotas, confirmation, side effects, audit et redaction;
 - starter production mode refuse les fallbacks dev silencieux.
 
 Validation:
@@ -215,74 +215,67 @@ Action:
 
 ### P2-001 - Agent explicite runtime et ownership
 
-Statut:
+Statut: ferme (documentation).
 
-- Pas un blocage SDK core.
-- Le runtime core ne doit pas imposer l'ownership.
-- En production mode, le starter exige deja un `builderService` app-owned: l'autorisation de `request.agent` doit etre appliquee par ce service.
-
-Action optionnelle:
-
-- Documenter: "explicit runtime agent IDs must be authorized by the application-owned builder service".
-- Si le starter devient une demo multi-user deployable, ajouter alors:
-  - `getCompiledDraftForContext(agentId, context)`;
-  - ou `AgentAccessPolicyPort.canUseAgent({ agentId, identity })`.
-
-Priorite:
-
-- P2 documentation/hardening.
-- P1 seulement si le starter est presente comme demo multi-tenant deployable.
+- `APP_OWNED_INTEGRATION.md`, section "Agent Access": un ID d'agent envoye par
+  un client doit etre autorise par le builder service de l'application.
+- Le runtime core n'impose pas l'ownership; le starter exige deja un
+  `builderService` app-owned en mode production.
+- A rouvrir en P1 seulement si le starter devient une demo multi-tenant
+  deployable (`getCompiledDraftForContext` ou `AgentAccessPolicyPort`).
 
 ### P2-002 - Validation JSON Schema plus complete
 
-Statut:
+Statut: ferme.
 
-- Le moteur runtime valide aujourd'hui un sous-ensemble utile.
-- Suffisant pour alpha si documente.
+- Objets et tableaux imbriques, `additionalProperties`, `patternProperties`,
+  `enum`/`const`, bornes texte/tableau/nombre, `pattern`, `allOf`/`anyOf`/`oneOf`.
+- `validateArguments` injectable dans `ToolExecutionPolicyEngine` pour le reste
+  (`$ref`, `format`, `if`/`then`).
 
-Action optionnelle:
-
-- Ajouter un validator JSON Schema injectable.
-- Ou supporter plus de mots-cles:
-  - `additionalProperties`;
-  - `minLength`;
-  - `maxLength`;
-  - `pattern`;
-  - `items`;
-  - schemas imbriques.
+Validation: `pnpm test:tool-argument-schema:bdd`
 
 ### P2-003 - Pending actions durables
 
-Action:
+Statut: ferme.
 
-- Ajouter un adapter durable pour `PendingActionPort`.
-- Garder l'in-memory pour local/demo.
-- Ajouter cleanup/TTL cote storage durable.
+- Adapter Redis du starter (`AGENT_PENDING_ACTION_DRIVER=redis`): decision
+  unique entre serveurs, quota par session, expiration et retention cote Redis.
+- In-memory garde pour local/demo, refuse en mode production.
+- Non prevu pour Redis Cluster (scripts Lua sur plusieurs cles).
+
+Validation:
+
+- `pnpm test:pending-action-durability:bdd`
+- `pnpm test:pending-action-decision-routes:bdd`
 
 ### P2-004 - Playwright smoke en CI
 
-Action:
+Statut: ferme.
 
-- Ajouter un smoke browser optionnel sur le starter:
-  - Command Center;
-  - Builder;
-  - Agents;
-  - RTC fake provider avec E2E silence;
-  - Environment.
-
-Note:
-
-- Pas bloquant pour package core si `audit:solid` et `rtc-e2e` restent verts.
+- `pnpm audit:browser`, job CI `browser`: les cinq ecrans sans erreur console,
+  session RTC simulee, approbation, refus, `learning.status applied`.
 
 ### P2-005 - Release quality polish
 
-Action:
+Statut: ferme, sauf l'API report.
 
-- Ajouter badges README.
-- Ajouter API report ou typedoc si utile.
-- Ajouter changelog structure.
-- Ajouter security policy.
-- Ajouter contribution guide.
+- Badges README, `SECURITY.md`, `CONTRIBUTING.md`, changelog.
+- [ ] API report ou typedoc si utile (le manifeste `audit:public-api` verrouille
+      deja les exports).
+
+### P2-006 - Boucle de confirmation, suites
+
+- [ ] Transport cascade: au-dela de 120 s (`tool_result_timeout`), une
+      approbation tardive s'execute mais n'atteint plus le modele.
+- [ ] Une demande qui expire n'est annoncee au modele que si quelqu'un tente de
+      decider ensuite.
+- [ ] Transport Grok: file d'attente de `response.create` non portee, faute de
+      cle pour verifier.
+
+### P2-007 - Publication npm
+
+- [ ] `@voiceagentsdk/core` n'est pas encore sur npm; suivre `RELEASE_ALPHA.md`.
 
 ## Tests gates recommandees
 
@@ -290,6 +283,7 @@ Avant chaque release alpha:
 
 ```bash
 pnpm audit:solid
+pnpm audit:browser
 pnpm pack:dry-run
 ```
 
@@ -301,7 +295,7 @@ pnpm test:public-boundaries:bdd
 pnpm pack:dry-run
 ```
 
-Smoke starter manuel si changement UI/runtime:
+`audit:browser` couvre le smoke starter. Pour regarder a la main:
 
 ```bash
 RTC_E2E_FAKE_PROVIDER=1 pnpm dev:voip-rtc

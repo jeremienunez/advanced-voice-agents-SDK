@@ -4,11 +4,13 @@ import type {
   PendingActionRecord,
 } from "@voiceagentsdk/core/sdk";
 import type {
+  ToolConfirmationResolution,
   ToolExecutionPolicyEngine,
   VoiceSessionTool,
   VoiceSessionToolContext,
 } from "@voiceagentsdk/core/server";
 import type { BuilderRequestContext } from "../builder/types.js";
+import { PendingActionDecisionError } from "../runtime/pending-actions.js";
 
 export interface RuntimePendingActionApprovalService {
   approve(
@@ -27,6 +29,11 @@ export interface RuntimePendingActionApprovalOptions {
   resolveTools(
     pending: PendingActionRecord,
   ): readonly VoiceSessionTool[] | Promise<readonly VoiceSessionTool[]>;
+  /** Tells the live voice session, if it is still there, how the call ended. */
+  notifySession?(
+    sessionId: string,
+    resolution: ToolConfirmationResolution,
+  ): Promise<unknown>;
 }
 
 export function createRuntimePendingActionApprovalService(
@@ -34,66 +41,147 @@ export function createRuntimePendingActionApprovalService(
 ): RuntimePendingActionApprovalService {
   return {
     async approve(pendingActionId, context) {
-      const pending = await requirePendingAction(options.pendingActions, pendingActionId);
-      assertPendingOwnedBy(pending, context.identity);
-      assertPendingAwaitingConfirmation(pending);
-      await resolvePendingAction(options.pendingActions, pending.id, "approved");
+      const pending = await requireUndecidedAction(options, pendingActionId, context);
+      /* resolved first: a missing tool must not consume the approval */
       const tool = await requirePendingTool(options, pending);
-      return options.toolPolicyEngine.executeApprovedPendingAction({
-        pendingActionId: pending.id,
-        tool,
-        context: toolContextFromPending(pending),
-      });
+      await decide(options, pending, "approved");
+      try {
+        const result = await options.toolPolicyEngine.executeApprovedPendingAction({
+          pendingActionId: pending.id,
+          tool,
+          context: toolContextFromPending(pending),
+        });
+        await notify(options, pending, {
+          pendingActionId: pending.id,
+          status: "executed",
+          result,
+        });
+        return result;
+      } catch (error) {
+        const reason = errorMessage(error);
+        await recordFailure(options.pendingActions, pending.id, reason);
+        await notify(options, pending, {
+          pendingActionId: pending.id,
+          status: "failed",
+          reason,
+        });
+        throw new PendingActionDecisionError(
+          "tool_failed",
+          `Approved action "${pending.toolName}" failed: ${reason}`,
+        );
+      }
     },
 
     async reject(pendingActionId, context) {
-      const pending = await requirePendingAction(options.pendingActions, pendingActionId);
-      assertPendingOwnedBy(pending, context.identity);
-      assertPendingAwaitingConfirmation(pending);
-      return resolvePendingAction(options.pendingActions, pending.id, "rejected");
+      const pending = await requireUndecidedAction(options, pendingActionId, context);
+      const rejected = await decide(options, pending, "rejected");
+      await notify(options, pending, {
+        pendingActionId: pending.id,
+        status: "rejected",
+        reason: "The user declined this action.",
+      });
+      return rejected;
     },
   };
 }
 
-async function requirePendingAction(
-  pendingActions: PendingActionPort,
+/** Unknown and foreign actions answer alike, so ids cannot be probed. */
+async function requireUndecidedAction(
+  options: RuntimePendingActionApprovalOptions,
   pendingActionId: string,
+  context: BuilderRequestContext,
 ): Promise<PendingActionRecord> {
+  const { pendingActions } = options;
   if (!pendingActions.get) {
     throw new Error("PendingActionPort.get is required for approval");
   }
   const pending = await pendingActions.get(pendingActionId);
-  if (!pending) throw new Error(`Unknown pending action "${pendingActionId}"`);
+  if (!pending || !isOwnedBy(pending, context.identity)) {
+    throw new PendingActionDecisionError(
+      "not_found",
+      `Pending action "${pendingActionId}" was not found`,
+    );
+  }
+  if (pending.status === "expired") {
+    await notify(options, pending, {
+      pendingActionId: pending.id,
+      status: "expired",
+      reason: "The confirmation request expired.",
+    });
+  }
+  assertUndecided(pending);
   return pending;
 }
 
-function assertPendingOwnedBy(
+function isOwnedBy(
   pending: PendingActionRecord,
   identity: AuthTicketIdentity | undefined,
-): void {
-  if (!identity || pending.tenantId !== identity.tenantId) {
-    throw new Error(`Pending action "${pending.id}" is not owned by authenticated identity`);
-  }
-  if (pending.userId && pending.userId !== identity.userId) {
-    throw new Error(`Pending action "${pending.id}" is not owned by authenticated identity`);
-  }
+): boolean {
+  return Boolean(identity) &&
+    pending.tenantId === identity?.tenantId &&
+    (!pending.userId || pending.userId === identity?.userId);
 }
 
-function assertPendingAwaitingConfirmation(pending: PendingActionRecord): void {
-  if (pending.status !== "confirmation_required") {
-    throw new Error(`Pending action "${pending.id}" is not awaiting confirmation`);
-  }
+function assertUndecided(pending: PendingActionRecord): void {
+  if (pending.status === "confirmation_required") return;
+  throw new PendingActionDecisionError(
+    "conflict",
+    `Pending action "${pending.id}" is no longer awaiting confirmation (${pending.status})`,
+  );
 }
 
-async function resolvePendingAction(
-  pendingActions: PendingActionPort,
-  pendingActionId: string,
+async function decide(
+  options: RuntimePendingActionApprovalOptions,
+  pending: PendingActionRecord,
   status: "approved" | "rejected",
 ): Promise<PendingActionRecord> {
+  const { pendingActions } = options;
   if (!pendingActions.resolve) {
     throw new Error("PendingActionPort.resolve is required for approval");
   }
-  return pendingActions.resolve({ id: pendingActionId, status });
+  try {
+    return await pendingActions.resolve({ id: pending.id, status });
+  } catch (error) {
+    /* someone else decided in between: a conflict, not a store failure */
+    const latest = await pendingActions.get?.(pending.id);
+    if (latest) assertUndecided(latest);
+    throw error;
+  }
+}
+
+/** The engine records failures of the tool itself, not of the checks before it. */
+async function recordFailure(
+  pendingActions: PendingActionPort,
+  id: string,
+  reason: string,
+): Promise<void> {
+  try {
+    const latest = await pendingActions.get?.(id);
+    if (latest?.status !== "approved") return;
+    await pendingActions.resolve?.({ id, status: "failed", reason });
+  } catch (error) {
+    console.error("[pending-actions] could not record a failed action", {
+      id,
+      error: errorMessage(error),
+    });
+  }
+}
+
+/** The decision already stands: a voice session that cannot be reached must not
+    turn it into an error. */
+async function notify(
+  options: RuntimePendingActionApprovalOptions,
+  pending: PendingActionRecord,
+  resolution: ToolConfirmationResolution,
+): Promise<void> {
+  try {
+    await options.notifySession?.(pending.sessionId, resolution);
+  } catch (error) {
+    console.error("[pending-actions] could not notify the voice session", {
+      id: pending.id,
+      error: errorMessage(error),
+    });
+  }
 }
 
 async function requirePendingTool(
@@ -103,7 +191,10 @@ async function requirePendingTool(
   const tools = await options.resolveTools(pending);
   const tool = tools.find((candidate) => candidate.name === pending.toolName);
   if (!tool) {
-    throw new Error(`Tool "${pending.toolName}" is not available for pending action`);
+    throw new PendingActionDecisionError(
+      "conflict",
+      `Tool "${pending.toolName}" is not available for this pending action anymore`,
+    );
   }
   return tool;
 }
@@ -126,4 +217,8 @@ function metadataString(
 ): string | undefined {
   const value = pending.metadata?.[key];
   return typeof value === "string" ? value : undefined;
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
 }

@@ -42,3 +42,14 @@ export async function createMicrophoneAudioNodes(
 
   return { audioContext, mediaStream, captureNode, playbackNode };
 }
+
+/** Stops the microphone at once; the audio context closes in the background. */
+export async function releaseAudioNodes(
+  nodes: BrowserAudioNodes | null,
+): Promise<void> {
+  if (!nodes) return;
+  nodes.captureNode.disconnect();
+  nodes.playbackNode.disconnect();
+  nodes.mediaStream.getTracks().forEach((track) => track.stop());
+  if (nodes.audioContext.state !== "closed") await nodes.audioContext.close();
+}

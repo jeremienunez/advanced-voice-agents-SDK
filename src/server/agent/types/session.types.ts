@@ -56,6 +56,15 @@ export interface PendingToolCall {
   error?: string;
 }
 
+/** Server-side decision on a call parked in "awaiting_confirmation". */
+export type ToolConfirmationResolution =
+  | { pendingActionId: string; status: "executed"; result: unknown }
+  | {
+      pendingActionId: string;
+      status: "rejected" | "expired" | "failed";
+      reason?: string;
+    };
+
 export interface SessionContext {
   config: VoiceSessionConfig;
   state: SessionState;
@@ -132,6 +141,11 @@ export interface IVoiceSession {
   end(reason?: SessionEndReason): Promise<void>;
   handleAudio(chunk: Buffer): void;
   interrupt(): void;
+  /** Reports the outcome of a confirmed tool call to the model and the client.
+      Resolves to false when this session is not waiting on that action. */
+  resolveToolConfirmation?(
+    resolution: ToolConfirmationResolution,
+  ): Promise<boolean>;
 }
 
 export interface StateTransitionResult {

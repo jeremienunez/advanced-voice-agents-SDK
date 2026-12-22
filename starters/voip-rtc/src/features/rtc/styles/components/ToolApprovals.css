@@ -1,0 +1,148 @@
+/* An action waiting for a person has a deadline: it stays in the window
+   wherever the page is scrolled, in the stage's dark register. */
+.toolApprovals {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 12;
+  display: grid;
+  gap: 12px;
+  width: min(440px, calc(100% - 40px));
+  max-height: calc(100% - 48px);
+  overflow-y: auto;
+  transform: translateX(-50%);
+}
+
+.toolApprovals:empty {
+  display: none;
+}
+
+.toolApprovalCard {
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid rgba(245, 176, 76, 0.45);
+  border-radius: 14px;
+  background: #0a1120;
+  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.toolApprovalCard header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.toolApprovalCard h3 {
+  margin: 0;
+  color: #f5f8ff;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.toolApprovalCard p {
+  margin: 0;
+  color: rgba(200, 214, 236, 0.9);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.toolApprovalDeadline {
+  flex-shrink: 0;
+  color: #f5b04c;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.toolApprovalCard dl {
+  display: grid;
+  gap: 8px;
+  max-height: 180px;
+  margin: 0;
+  overflow-y: auto;
+}
+
+.toolApprovalCard dl > div {
+  display: grid;
+  grid-template-columns: minmax(80px, 0.35fr) 1fr;
+  gap: 12px;
+}
+
+.toolApprovalCard dt {
+  color: rgba(170, 188, 216, 0.9);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.toolApprovalCard dd {
+  margin: 0;
+  color: #f5f8ff;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.toolApprovalCard .toolApprovalError {
+  color: #ff8fa8;
+}
+
+.toolApprovalCard footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Diagnostics drawer: the session's full tool record. */
+.toolCallList {
+  display: grid;
+  gap: 10px;
+  max-height: 260px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.toolCall {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--studio-border-soft);
+  border-radius: 12px;
+  background: var(--studio-surface);
+}
+
+.toolCall strong {
+  color: var(--studio-text-strong);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.toolCallStatus {
+  color: var(--studio-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.toolCall.awaiting_confirmation .toolCallStatus {
+  color: var(--studio-warning);
+}
+
+.toolCall.completed .toolCallStatus {
+  color: var(--studio-success);
+}
+
+.toolCall.failed .toolCallStatus {
+  color: var(--studio-danger);
+}
+
+.toolCall code {
+  grid-column: 1 / -1;
+  color: var(--studio-text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}

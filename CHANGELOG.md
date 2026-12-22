@@ -1,5 +1,55 @@
 # Changelog
 
+## feat: boucles de session et de confirmation completes
+
+Status: implemented
+Date: 2026-12-22
+
+### Intent
+
+Finir ce que le SDK annoncait sans le livrer de bout en bout: une action
+sensible pouvait etre mise en attente mais jamais approuvee depuis l'interface,
+et raccrocher faisait perdre le transcript et le resultat d'apprentissage.
+
+### Changement de comportement
+
+- Client navigateur: apres `disconnect()`, le snapshot reste en `ended` avec le
+  transcript et les appels d'outils, au lieu de revenir a `idle` vide. Audio et
+  micro sont liberes immediatement; le socket attend le resume et le statut
+  d'apprentissage final, puis se ferme.
+- Starter en `VOICE_STARTER_MODE=production`: les pending actions en memoire
+  sont refusees. Utiliser `AGENT_PENDING_ACTION_DRIVER=redis` ou injecter un
+  `PendingActionPort`.
+- Arguments d'outils: le schema est applique en profondeur. Des arguments
+  jusqu'ici acceptes a tort peuvent etre refuses.
+
+### Journal
+
+- Core: `resolveToolConfirmation` (session et `BrowserVoiceService`) transmet
+  approbation, refus, echec ou expiration au modele et au navigateur;
+  `ToolCallEntry.confirmation` porte la demande cote client.
+- Core: `validateArguments` injectable dans `ToolExecutionPolicyEngine`.
+- Core: raccrocher pendant un appel d'outil ne fait plus tomber le processus;
+  une session ne se termine et n'apprend qu'une fois; la connexion fournisseur
+  est refermee si le navigateur part pendant le demarrage.
+- Core: OpenAI, `response.create` attend la fin de la reponse en cours quand un
+  resultat d'outil arrive.
+- Starter: `PendingActionPort` Redis; routes approve/reject en 404/409/502
+  lisibles avec CORS; `draftId is required` repond 400 et non plus 200.
+- Starter: carte d'approbation dans le RTC Lab (arguments, raison, compte a
+  rebours, erreurs) et liste des appels d'outils dans Diagnostics.
+- Tests: smoke navigateur sur le bundle de production (`audit:browser`, job CI
+  `browser`); `test:rtc-e2e` autonome; build du front et six tests oublies
+  ajoutes a `audit:solid`; un test hors matrice fait echouer la gate.
+- Scripts: chemins `.env` et `.builder-state` de `test:db` corriges.
+
+### Validation
+
+- `pnpm audit:solid`, `pnpm audit:browser`, `pnpm pack:dry-run` OK
+- `test:db` et `test:knowledge-tool` non executes: base Postgres et cle Voyage
+  requises.
+- Aucune session avec un vrai modele: pas de cle fournisseur disponible.
+
 ## feat(face): Palier 2 expressivite — visemes audio + vivacite TalkingHead
 
 Status: implemented locally

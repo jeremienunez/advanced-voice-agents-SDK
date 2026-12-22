@@ -3,6 +3,7 @@ import type {
   ServerVoiceMessage,
   VoiceAffect,
   VoiceLearningSummary,
+  VoiceToolConfirmation,
 } from "../types.js";
 
 export interface BrowserVoiceSupport {
@@ -25,6 +26,8 @@ export interface ToolCallEntry {
   arguments: unknown;
   result: unknown;
   status: "pending" | "executing" | "awaiting_confirmation" | "completed" | "failed";
+  /** What a person has to decide, while status is "awaiting_confirmation". */
+  confirmation?: VoiceToolConfirmation;
   timestamp: number;
 }
 

@@ -34,9 +34,8 @@ function summarizeMessage(message: ServerVoiceMessage): string {
     case "transcript":
       return message.text;
     case "tool.call":
-      return message.tool.name;
     case "tool.result":
-      return message.tool.name;
+      return [message.tool.name, message.tool.status].filter(Boolean).join(": ");
     default:
       return JSON.stringify(message);
   }

@@ -5,6 +5,7 @@ import type {
   SessionContext,
   SessionEndReason,
   SessionState,
+  ToolConfirmationResolution,
   VoiceSessionTool,
   VoiceSessionCallbacks,
   VoiceSessionConfig,
@@ -13,7 +14,14 @@ import type { ProviderFunctionCall } from "../types/transport.types.js";
 import { AgentError, ERROR_CODES } from "../types/error.types.js";
 import { toAffect } from "./affect-side-channel.js";
 import { createAgentLogger } from "../utils/logger.js";
+import { createPendingToolCall, parseToolArguments } from "./provider-tool-call.js";
+import {
+  applyConfirmationResolution,
+  confirmationEnvelope,
+  findCallAwaitingConfirmation,
+} from "./tool-confirmation.js";
 import { ToolExecutionPolicyEngine } from "./tool-execution-policy-engine.js";
+import { errorMessage } from "./tool-execution-policy-runtime.js";
 import { createStateMachine, type SessionStateMachine } from "./state-machine.js";
 import {
   addPendingToolCall,
@@ -67,9 +75,14 @@ export class RealtimeVoiceSession implements IVoiceSession {
     return this.stateMachine.state;
   }
 
+  private get isEnding(): boolean {
+    return this.stateMachine.isTerminated || this.state === "ending";
+  }
+
   async start(): Promise<void> {
     this.transitionTo("connecting");
     await this.provider.connect();
+    if (this.isEnding) return await this.provider.disconnect();
     this.transitionTo("active");
     this.transitionTo("listening");
   }
@@ -113,6 +126,22 @@ export class RealtimeVoiceSession implements IVoiceSession {
     this.callbacks.onInterrupted?.();
   }
 
+  async resolveToolConfirmation(
+    resolution: ToolConfirmationResolution,
+  ): Promise<boolean> {
+    if (this.stateMachine.isTerminated) return false;
+    const call = findCallAwaitingConfirmation(
+      this.context,
+      resolution.pendingActionId,
+    );
+    if (!call) return false;
+    const { finished, providerResult } = applyConfirmationResolution(call, resolution);
+    this.context = finishPendingToolCall(this.context, finished);
+    this.callbacks.onToolCall?.(finished);
+    await this.provider.submitFunctionResult(call.callId, providerResult, true);
+    return true;
+  }
+
   private registerProviderCallbacks(): void {
     this.provider.onAudio((chunk) => {
       this.callbacks.onAudioOutput?.(chunk);
@@ -143,7 +172,9 @@ export class RealtimeVoiceSession implements IVoiceSession {
       );
     });
     this.provider.onFunctionCall((call) => {
-      void this.handleFunctionCall(call);
+      void this.handleFunctionCall(call).catch((error: unknown) => {
+        this.handleFunctionCallFailure(error);
+      });
     });
   }
 
@@ -181,7 +212,7 @@ export class RealtimeVoiceSession implements IVoiceSession {
         providerId: this.config.providerId,
       };
       const result = await this.toolPolicyEngine.execute({ tool, args, context });
-      if (isConfirmationRequiredResult(result)) {
+      if (confirmationEnvelope(result)) {
         const awaitingConfirmation: PendingToolCall = {
           ...executing,
           status: "awaiting_confirmation",
@@ -221,6 +252,23 @@ export class RealtimeVoiceSession implements IVoiceSession {
     this.transitionTo("active");
   }
 
+  /* A provider that is gone cannot receive a tool result. After a hang-up that
+     is expected; mid-session it is a transport error, never a process crash. */
+  private handleFunctionCallFailure(error: unknown): void {
+    if (this.isEnding) {
+      this.logger.warn("Dropped tool result after session end", {
+        sessionId: this.sessionId,
+        error: errorMessage(error),
+      });
+      return;
+    }
+    this.handleError(
+      AgentError.from(error, ERROR_CODES.TRANSPORT_SEND_FAILED, {
+        sessionId: this.sessionId,
+      }),
+    );
+  }
+
   private transitionTo(state: SessionState): void {
     const result = this.stateMachine.transition(state);
     if (!result.success) {
@@ -239,47 +287,6 @@ export class RealtimeVoiceSession implements IVoiceSession {
     this.transitionTo("error");
     this.callbacks.onError?.(error);
   }
-}
-
-function createPendingToolCall(
-  call: ProviderFunctionCall,
-  args: Record<string, unknown>,
-): PendingToolCall {
-  return {
-    callId: call.callId,
-    toolName: call.name,
-    arguments: args,
-    startedAt: Date.now(),
-    status: "pending",
-  };
-}
-
-function parseToolArguments(value: string): Record<string, unknown> {
-  try {
-    const parsed = JSON.parse(value) as unknown;
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      return parsed as Record<string, unknown>;
-    }
-  } catch {
-    // Keep malformed provider arguments visible to the tool callback.
-  }
-  return { raw: value };
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
-function isConfirmationRequiredResult(result: unknown): boolean {
-  if (!result || typeof result !== "object") return false;
-  const envelope = result as {
-    pendingActionId?: unknown;
-    status?: unknown;
-    toolName?: unknown;
-  };
-  return envelope.status === "confirmation_required" &&
-    typeof envelope.pendingActionId === "string" &&
-    typeof envelope.toolName === "string";
 }
 
 export function createRealtimeVoiceSession(

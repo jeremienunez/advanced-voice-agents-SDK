@@ -14,6 +14,7 @@ export type {
   VoiceProvider,
   VoiceSessionStartOptions,
   VoiceSessionSummary,
+  VoiceToolConfirmation,
 } from "../../sdk/types/browser-voice.js";
 
 export interface VoiceWSCallbacks {

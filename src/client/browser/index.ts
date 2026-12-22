@@ -6,7 +6,7 @@ export type {
   BrowserVoiceState, ClientVoiceMessage, ServerVoiceMessage, VoiceAffect,
   VoiceAffectLabel, VoiceLearningStatus,
   VoiceLearningSummary, VoiceProvider, VoiceSessionStartOptions, VoiceSessionSummary,
-  VoiceWSCallbacks, VoiceWSClient,
+  VoiceToolConfirmation, VoiceWSCallbacks, VoiceWSClient,
 } from "./types.js";
 
 export {

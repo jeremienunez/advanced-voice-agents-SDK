@@ -46,8 +46,14 @@ export {
 } from "./pending-action-port.js";
 
 export {
+  expirePendingAction,
+  resolvePendingActionRecord,
+} from "./pending-action-transitions.js";
+
+export {
   ToolExecutionPolicyEngine,
   type ApprovedPendingActionExecutionInput,
+  type ToolArgumentValidator,
   type ToolAuthorizationResult,
   type ToolExecutionPolicyAuditEvent,
   type ToolExecutionPolicyEngineOptions,

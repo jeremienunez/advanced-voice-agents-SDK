@@ -56,7 +56,9 @@ export function createProvider(
   );
   const tools = providerTools(input.tools);
 
-  if (isE2EFakeProviderEnabled()) return new E2EFakeRealtimeProvider();
+  if (isE2EFakeProviderEnabled()) {
+    return new E2EFakeRealtimeProvider(tools.map((tool) => tool.name));
+  }
 
   const apiKey = providerApiKey(input, runtime.requiredEnv, options);
 

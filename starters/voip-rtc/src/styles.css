@@ -23,6 +23,7 @@
 @import "./features/rtc/styles/RtcLab.stage.css";
 @import "./features/rtc/styles/RtcLab.effects.css";
 @import "./features/rtc/styles/components/RtcPanels.css";
+@import "./features/rtc/styles/components/ToolApprovals.css";
 @import "./features/onboarding/styles/OnboardingConfig.css";
 @import "./features/onboarding/styles/OnboardingConfig.env.css";
 @import "./features/onboarding/styles/OnboardingConfig.steps.css";

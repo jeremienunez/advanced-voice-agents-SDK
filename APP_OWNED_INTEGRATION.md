@@ -113,17 +113,28 @@ await app.register(createFastifyVoiceAdapter({
 }));
 ```
 
+## Agent Access
+
+The SDK runs the agent the browser asks for. An agent ID sent by a client is
+untrusted input: the application-owned builder service must check that this user
+may use this agent before it returns the compiled draft. In
+`VOICE_STARTER_MODE=production` the starter refuses to start without such a
+service.
+
 ## Pending Action Approval
 
 Models cannot approve their own tool side effects. Sensitive tools create a
 pending action, your app shows it in UI, then executes the stored action only
-after server-side approval.
+after server-side approval. Tell the voice session how it ended, otherwise the
+agent never learns that the action ran.
 
 ```ts
 import type { PendingActionPort } from "@voiceagentsdk/core/sdk";
+import type { BrowserVoiceService } from "@voiceagentsdk/core/server/browser";
 
 async function approvePendingAction(
   pendingActions: PendingActionPort,
+  voice: BrowserVoiceService,
   pendingId: string,
 ) {
   const pending = await pendingActions.get?.(pendingId);
@@ -131,9 +142,19 @@ async function approvePendingAction(
     throw new Error("Pending action is not approvable");
   }
   await pendingActions.resolve?.({ id: pending.id, status: "approved" });
-  return runServerOwnedHandler(pending.toolName, pending.arguments);
+  const result = await runServerOwnedHandler(pending.toolName, pending.arguments);
+  await voice.resolveToolConfirmation(pending.sessionId, {
+    pendingActionId: pending.id,
+    status: "executed",
+    result,
+  });
+  return result;
 }
 ```
+
+A complete version, with ownership checks, failures and concurrent decisions, is
+in `starters/voip-rtc/server/voice/pending-action-approval.ts`, next to a Redis
+`PendingActionPort` in `starters/voip-rtc/server/runtime/pending-actions/`.
 
 ## Secret Resolver
 

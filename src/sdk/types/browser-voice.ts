@@ -33,6 +33,14 @@ export interface VoiceAffect {
   intensity: number;
 }
 
+/** What a client needs to show an approval prompt. The approval itself goes
+    through the application's authenticated server API, never this socket. */
+export interface VoiceToolConfirmation {
+  pendingActionId: string;
+  reason?: string;
+  expiresAt?: string;
+}
+
 export type ClientVoiceMessage =
   | ({ type: "session.start" } & VoiceSessionStartOptions)
   | { type: "session.end" }
@@ -52,6 +60,8 @@ export type ServerVoiceMessage =
         name: string;
         arguments: unknown;
         status?: "pending" | "executing" | "awaiting_confirmation";
+        /** Present only when status is "awaiting_confirmation". */
+        confirmation?: VoiceToolConfirmation;
       };
     }
   | {

@@ -2,6 +2,7 @@ import type { AuthTicketInput } from "@voiceagentsdk/core/sdk";
 import {
   createA2AMailboxTaskRouter,
   createInMemoryAgentMailbox,
+  createInMemoryPendingActionPort,
 } from "@voiceagentsdk/core/server";
 import type {
   BrowserVoiceSessionRequest,
@@ -73,7 +74,8 @@ function scenarioProductionModeRejectsLocalFileStateBootstrap() {
     const error = captureSyncError(() => createStarterServerApp());
     assert(
       error?.message.includes("local file state") &&
-        error.message.includes("production"),
+        error.message.includes("production") &&
+        error.message.includes("pendingActions"),
       `production mode must reject starter local file state, got ${error?.message ?? "success"}`,
     );
   } finally {
@@ -115,6 +117,7 @@ function scenarioProductionModeAcceptsInjectedAdapters() {
           reason: "test",
         }),
       },
+      pendingActions: createInMemoryPendingActionPort(),
       runtimeMemoryStore: {
         write: (input) => ({
           id: "memory-prod",

@@ -44,8 +44,17 @@ export interface ToolExecutionPolicyAuditEvent extends RuntimeEventRecord {
 
 export type ToolAuthorizationResult = boolean | { allowed: boolean; reason?: string };
 
+/** App-owned argument check (e.g. a full JSON Schema validator). It runs after
+    the built-in subset, so it can only tighten what the engine accepts. Throw to
+    reject; return arguments to normalize them. */
+export type ToolArgumentValidator = (input: {
+  tool: VoiceSessionTool;
+  args: Record<string, unknown>;
+}) => Record<string, unknown> | void | Promise<Record<string, unknown> | void>;
+
 export interface ToolExecutionPolicyEngineOptions {
   pendingActions?: PendingActionPort;
+  validateArguments?: ToolArgumentValidator;
   authorize?: (
     input: ToolExecutionPolicyInput,
   ) => ToolAuthorizationResult | Promise<ToolAuthorizationResult>;
@@ -72,7 +81,7 @@ export class ToolExecutionPolicyEngine {
   async execute(input: ToolExecutionPolicyInput): Promise<unknown> {
     let args: Record<string, unknown>;
     try {
-      args = validateArguments(input.tool, input.args);
+      args = await this.validate(input.tool, input.args);
     } catch (error) {
       await this.audit(input, "tool.rejected", errorMessage(error));
       throw error;
@@ -134,7 +143,7 @@ export class ToolExecutionPolicyEngine {
   ): Promise<unknown> {
     const pending = await this.requirePendingAction(input.pendingActionId);
     assertApprovedPendingAction(pending, input);
-    const args = validateArguments(input.tool, pending.arguments);
+    const args = await this.validate(input.tool, pending.arguments);
     const policyInput = { tool: input.tool, args, context: input.context };
     const auth = await this.authorize(policyInput, args);
     if (!auth.allowed) {
@@ -163,6 +172,14 @@ export class ToolExecutionPolicyEngine {
       await this.audit(policyInput, "tool.failed", errorMessage(error), pending.id);
       throw error;
     }
+  }
+
+  private async validate(
+    tool: VoiceSessionTool,
+    args: Record<string, unknown>,
+  ): Promise<Record<string, unknown>> {
+    const accepted = validateArguments(tool, args);
+    return await this.options.validateArguments?.({ tool, args: accepted }) ?? accepted;
   }
 
   private async authorize(

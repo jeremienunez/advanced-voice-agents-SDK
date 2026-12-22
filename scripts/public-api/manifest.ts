@@ -110,7 +110,7 @@ export const publicApiEntries = [
       "ToolSideEffect", "ToolValidationIssue", "ToolValidationReport", "ToolValidationRequest", "VectorizationIndexKind", "VectorizationPlan",
       "VoiceAffect", "VoiceAffectLabel",
       "VoiceAgentSdkDefinition", "VoiceLearningStatus", "VoiceLearningSummary", "VoiceProvider", "VoiceRecommendation", "VoiceSessionStartOptions",
-      "VoiceSessionSummary",
+      "VoiceSessionSummary", "VoiceToolConfirmation",
     ],
   },
   {
@@ -135,8 +135,8 @@ export const publicApiEntries = [
       "createGeminiRealtimeTransport", "createGrokRealtimeTransport", "createInMemoryAgentMailbox", "createInMemoryMemoryStore", "createInMemoryPendingActionPort", "createInterruptController",
       "createMcpJsonRpcToolAdapter", "createMcpStreamableHttpToolHandler", "createMcpToolRegistryAdapter", "createOpenAIChatTransport", "createOpenAIRealtimeTransport", "createRealtimeVoiceSession",
       "createSessionContext", "createSessionSummary", "createStateMachine", "createTwilioSmsTransport", "createTwilioVoiceTransport", "decodeAudioFromOpenAI",
-      "encodeAudioForOpenAI", "getValidNextStates", "incrementMessageCount", "isTerminal", "isValidTransition", "loadRnnoise",
-      "noopEventSink", "noopLogger", "parseBrowserVoiceClientMessage", "setInterrupted", "updateActivity", "updateState",
+      "encodeAudioForOpenAI", "expirePendingAction", "getValidNextStates", "incrementMessageCount", "isTerminal", "isValidTransition", "loadRnnoise",
+      "noopEventSink", "noopLogger", "parseBrowserVoiceClientMessage", "resolvePendingActionRecord", "setInterrupted", "updateActivity", "updateState",
     ],
     types: [
       "A2AAckMailboxTaskInput", "A2AClaimMailboxTasksInput", "A2AGetMailboxTaskInput", "A2AJsonRpcError", "A2AJsonRpcId", "A2AJsonRpcMailboxAdapter",
@@ -166,7 +166,7 @@ export const publicApiEntries = [
       "ServerVoiceMessage", "SessionContext", "SessionCreatedEvent", "SessionEndReason", "SessionEndedEvent", "SessionErrorEvent",
       "SessionState", "SessionSummary", "SmsCommand", "SmsInboundWebhook", "SmsOutboundMessage", "SmsParsedMessage",
       "SmsResponseFormat", "SmsStatus", "SmsStatusWebhook", "SpeechEvent", "StateMachineConfig", "StateMetadata",
-      "StateTransitionResult", "ToolAuthorizationResult", "ToolExecutionPolicyAuditEvent", "ToolExecutionPolicyEngineOptions", "ToolExecutionPolicyInput", "TranscriptEvent",
+      "StateTransitionResult", "ToolArgumentValidator", "ToolAuthorizationResult", "ToolConfirmationResolution", "ToolExecutionPolicyAuditEvent", "ToolExecutionPolicyEngineOptions", "ToolExecutionPolicyInput", "TranscriptEvent",
       "TransportConfig", "TransportConnectedEvent", "TransportDisconnectedEvent", "TransportErrorEvent", "TransportMessage", "TransportState",
       "TransportType", "TurnDetectionConfig", "TwilioCallStatus", "TwilioConnectedMessage", "TwilioDtmfMessage", "TwilioMarkMessage",
       "TwilioMediaMessage", "TwilioOutboundAudio", "TwilioSmsConfig", "TwilioStartMessage", "TwilioStopMessage", "TwilioStreamEvent",
@@ -246,7 +246,7 @@ export const publicApiEntries = [
     ],
     types: [
       "BrowserVoiceMediaBridge", "BrowserVoiceMediaBridgeFactory", "BrowserVoiceMediaBridgeOptions", "BrowserVoiceServiceConfig", "BrowserVoiceSessionRequest", "BrowserVoiceSocket",
-      "BrowserVoiceUserContext", "ServerVoiceMessage", "VoiceAffect", "VoiceAffectLabel",
+      "BrowserVoiceUserContext", "ServerVoiceMessage", "VoiceAffect", "VoiceAffectLabel", "VoiceToolConfirmation",
     ],
   },
   {
@@ -265,7 +265,7 @@ export const publicApiEntries = [
     types: [
       "BrowserVoiceAudioMode", "BrowserVoiceSessionCallbacks", "BrowserVoiceSessionClientOptions", "BrowserVoiceSessionSnapshot", "BrowserVoiceState", "BrowserVoiceSupport",
       "ClientVoiceMessage", "ServerVoiceMessage", "ToolCallEntry", "TranscriptEntry", "VoiceAffect", "VoiceAffectLabel", "VoiceLearningStatus", "VoiceLearningSummary",
-      "VoiceProvider", "VoiceSessionStartOptions", "VoiceSessionSummary", "VoiceWSCallbacks", "VoiceWSClient",
+      "VoiceProvider", "VoiceSessionStartOptions", "VoiceSessionSummary", "VoiceToolConfirmation", "VoiceWSCallbacks", "VoiceWSClient",
     ],
   },
 ] as const satisfies readonly PublicApiEntry[];

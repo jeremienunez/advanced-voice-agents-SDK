@@ -4,6 +4,8 @@ import { resolveClientIp } from "./client-ip.js";
 import { corsHeadersFor } from "./cors.js";
 import { readBodyString, readDraftId } from "./draft-id.js";
 import { accessGuard, originGuard } from "./guards.js";
+import { json } from "./json-response.js";
+import { handlePendingActionRoute } from "./pending-action-routes.js";
 import { requireOwnedDraft } from "../builder/state/draft-ownership.js";
 import { activeAgentScopeFromContext } from "../builder/state/active-agent-assignment.js";
 import { a2aAgentCardResponse, handleA2ARoute } from "./a2a-routes.js";
@@ -116,24 +118,30 @@ async function handleBuilderRoute(
   url: URL,
   context: BuilderRequestContext,
 ): Promise<Response> {
-  const pendingRoute = pendingActionRoute(url, request.method);
-  if (pendingRoute) {
-    if (!app.runtimePendingActions) {
-      return json({ error: "Pending action approval is not configured" }, app, request, {
-        status: 404,
-      });
-    }
-    if (pendingRoute.action === "approve") {
-      const result = await app.runtimePendingActions.approve(pendingRoute.id, context);
-      return json({ status: "executed", result }, app, request);
-    }
-    const pending = await app.runtimePendingActions.reject(pendingRoute.id, context);
-    return json({ status: "rejected", pendingActionId: pending.id }, app, request);
+  const decision = await handlePendingActionRoute(app, request, url, context);
+  if (decision) return decision;
+
+  try {
+    const learning = await handleLearningRoute(app, request, url, context);
+    if (learning) return learning;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Builder request failed";
+    return json({ error: message }, app, request, { status: 400 });
   }
 
+  const { response } = await app.builderService.handle(request, url, context);
+  return response ?? new Response("Not found", { status: 404 });
+}
+
+async function handleLearningRoute(
+  app: StarterRouteContext,
+  request: Request,
+  url: URL,
+  context: BuilderRequestContext,
+): Promise<Response | null> {
   if (url.pathname === "/builder/agents/rollback" && request.method === "POST") {
     const draftId = readDraftId(await request.json());
-    if (!draftId) return json({ error: "draftId is required" }, app, request);
+    if (!draftId) throw new Error("draftId is required");
     requireOwnedDraft(draftId, context);
     return json(
       await app.learningService.rollback(draftId, activeAgentScopeFromContext(context)),
@@ -145,8 +153,8 @@ async function handleBuilderRoute(
     const body = await request.json();
     const draftId = readDraftId(body);
     const pendingId = readBodyString(body, "pendingId");
-    if (!draftId) return json({ error: "draftId is required" }, app, request);
-    if (!pendingId) return json({ error: "pendingId is required" }, app, request);
+    if (!draftId) throw new Error("draftId is required");
+    if (!pendingId) throw new Error("pendingId is required");
     requireOwnedDraft(draftId, context);
     return json(
       await app.learningService.approveInfraEvolution(
@@ -158,32 +166,5 @@ async function handleBuilderRoute(
       request,
     );
   }
-  const { response } = await app.builderService.handle(request, url, context);
-  return response ?? new Response("Not found", { status: 404 });
-}
-
-function json(
-  data: unknown,
-  app: StarterRouteContext,
-  request: Request,
-  init: ResponseInit = {},
-): Response {
-  const headers = new Headers(corsHeadersFor(app.env, request));
-  new Headers(init.headers).forEach((value, key) => headers.set(key, value));
-  return Response.json(data, {
-    ...init,
-    headers,
-  });
-}
-
-function pendingActionRoute(
-  url: URL,
-  method: string,
-): { id: string; action: "approve" | "reject" } | null {
-  if (method !== "POST") return null;
-  const prefix = "/builder/runtime/pending-actions/";
-  if (!url.pathname.startsWith(prefix)) return null;
-  const [id, action] = url.pathname.slice(prefix.length).split("/");
-  if (!id || (action !== "approve" && action !== "reject")) return null;
-  return { id: decodeURIComponent(id), action };
+  return null;
 }

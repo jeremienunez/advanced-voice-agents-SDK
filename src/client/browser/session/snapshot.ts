@@ -72,6 +72,9 @@ export function upsertToolCall(
     result: existing?.result ?? null,
     status: message.tool.status ?? existing?.status ?? "pending",
     timestamp: existing?.timestamp ?? Date.now(),
+    ...(message.tool.confirmation
+      ? { confirmation: message.tool.confirmation }
+      : {}),
   };
 
   if (index < 0) {
@@ -91,9 +94,10 @@ export function completeToolCall(
   if (index < 0) return snapshot;
 
   const toolCalls = [...snapshot.toolCalls];
+  const { confirmation: _resolved, ...call } = toolCalls[index];
   toolCalls[index] = {
-    ...toolCalls[index],
-    callId: tool.callId ?? toolCalls[index].callId,
+    ...call,
+    callId: tool.callId ?? call.callId,
     result: tool.result,
     status: tool.status ?? "completed",
   };

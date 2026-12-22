@@ -1,11 +1,13 @@
 import type { SessionState } from "../../types/session.types.js";
 
+/* Every live state can move to "ending": callers hang up at any time,
+   including while connecting or while a tool is running. */
 export const STATE_TRANSITIONS: Record<SessionState, SessionState[]> = {
-  initializing: ["connecting", "error"],
-  connecting: ["authenticating", "active", "error"],
-  authenticating: ["awaiting_pin", "active", "error", "auth_failed"],
-  awaiting_pin: ["verifying_pin", "error", "auth_failed"],
-  verifying_pin: ["active", "awaiting_pin", "error", "auth_failed"],
+  initializing: ["connecting", "ending", "error"],
+  connecting: ["authenticating", "active", "ending", "error"],
+  authenticating: ["awaiting_pin", "active", "ending", "error", "auth_failed"],
+  awaiting_pin: ["verifying_pin", "ending", "error", "auth_failed"],
+  verifying_pin: ["active", "awaiting_pin", "ending", "error", "auth_failed"],
   active: [
     "listening",
     "speaking",
@@ -32,8 +34,8 @@ export const STATE_TRANSITIONS: Record<SessionState, SessionState[]> = {
     "ending",
     "error",
   ],
-  processing: ["processing_tool", "speaking", "active", "error"],
-  processing_tool: ["speaking", "active", "processing", "error"],
+  processing: ["processing_tool", "speaking", "active", "ending", "error"],
+  processing_tool: ["speaking", "active", "processing", "ending", "error"],
   interrupted: ["listening", "active", "ending", "error"],
   paused: ["active", "ending", "error"],
   quota_warning: ["active", "listening", "speaking", "ending", "error"],

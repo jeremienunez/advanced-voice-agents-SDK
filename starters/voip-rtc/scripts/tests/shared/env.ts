@@ -1,9 +1,9 @@
-export async function loadStarterEnv(
-  scriptUrl: string,
-): Promise<Record<string, string>> {
-  const rootEnv = await readDotEnv(new URL("../../../.env", scriptUrl));
-  const starterEnv = await readDotEnv(new URL("../.env", scriptUrl));
-  const localEnv = await readDotEnv(new URL("../.env.local", scriptUrl));
+const starterRoot = new URL("../../../", import.meta.url);
+
+export async function loadStarterEnv(): Promise<Record<string, string>> {
+  const rootEnv = await readDotEnv(new URL("../../.env", starterRoot));
+  const starterEnv = await readDotEnv(new URL(".env", starterRoot));
+  const localEnv = await readDotEnv(new URL(".env.local", starterRoot));
 
   return compactEnv({
     ...rootEnv,
@@ -13,7 +13,7 @@ export async function loadStarterEnv(
   });
 }
 
-export async function readDotEnv(url: URL): Promise<Record<string, string>> {
+async function readDotEnv(url: URL): Promise<Record<string, string>> {
   const file = Bun.file(url);
   if (!(await file.exists())) return {};
 
@@ -31,7 +31,7 @@ export async function readDotEnv(url: URL): Promise<Record<string, string>> {
   return env;
 }
 
-export function compactEnv(
+function compactEnv(
   source: Record<string, string | undefined>,
 ): Record<string, string> {
   return Object.fromEntries(

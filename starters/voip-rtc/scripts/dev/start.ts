@@ -2,7 +2,7 @@ import { loadStarterEnv } from "../tests/shared/env.js";
 
 const root = new URL("../../../../", import.meta.url).pathname;
 const cwd = new URL("../../", import.meta.url).pathname;
-const env = await loadStarterEnv(import.meta.url);
+const env = await loadStarterEnv();
 
 async function runBuild(): Promise<void> {
   const proc = Bun.spawn(["pnpm", "build"], {

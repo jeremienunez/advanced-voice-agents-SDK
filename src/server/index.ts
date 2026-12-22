@@ -26,7 +26,7 @@ export type {
   SessionEndReason, SessionErrorEvent, SessionState, SessionSummary,
   SmsCommand, SmsInboundWebhook, SmsOutboundMessage, SmsParsedMessage,
   SmsResponseFormat, SmsStatus, SmsStatusWebhook, SpeechEvent,
-  StateMachineConfig, StateMetadata, StateTransitionResult, TranscriptEvent,
+  StateMachineConfig, StateMetadata, StateTransitionResult, ToolConfirmationResolution, TranscriptEvent,
   TransportConfig, TransportConnectedEvent, TransportDisconnectedEvent, TransportErrorEvent,
   TransportMessage, TransportState, TransportType, TurnDetectionConfig,
   TwilioCallStatus, TwilioConnectedMessage, TwilioDtmfMessage, TwilioMarkMessage,
@@ -63,15 +63,15 @@ export {
   addPendingToolCall, allowsInput, allowsOutput, AudioPipeline,
   clearAllPendingToolCalls, clearInterrupted, createAudioPipeline, createInMemoryPendingActionPort,
   createInterruptController, createRealtimeVoiceSession, createSessionContext, createSessionSummary,
-  createStateMachine, getValidNextStates, incrementMessageCount, InterruptController,
-  isTerminal, isValidTransition, RealtimeVoiceSession, SessionStateMachine,
+  createStateMachine, expirePendingAction, getValidNextStates, incrementMessageCount, InterruptController,
+  isTerminal, isValidTransition, RealtimeVoiceSession, resolvePendingActionRecord, SessionStateMachine,
   setInterrupted, STATE_METADATA, STATE_TRANSITIONS, ToolExecutionPolicyEngine,
   updateActivity, updateState,
 } from "./agent/sessions/index.js";
 
 export type {
   ApprovedPendingActionExecutionInput, AudioPipelineDeps, InMemoryPendingActionPortOptions, InterruptControllerDeps,
-  RealtimeVoiceSessionDeps, ToolAuthorizationResult, ToolExecutionPolicyAuditEvent, ToolExecutionPolicyEngineOptions,
+  RealtimeVoiceSessionDeps, ToolArgumentValidator, ToolAuthorizationResult, ToolExecutionPolicyAuditEvent, ToolExecutionPolicyEngineOptions,
   ToolExecutionPolicyInput,
 } from "./agent/sessions/index.js";
 

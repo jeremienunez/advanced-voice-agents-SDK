@@ -1,24 +1,24 @@
 import type {
   ClientVoiceMessage,
 } from "../../../sdk/types/browser-voice.js";
-import type { IVoiceSession, SessionEndReason } from "../../agent/types/session.types.js";
+import type {
+  IVoiceSession,
+  SessionEndReason,
+  ToolConfirmationResolution,
+} from "../../agent/types/session.types.js";
 import { createConsoleLoggerPort } from "../../observability/logger-port.js";
-import { adaptPcm16SampleRate, resolveSampleRate } from "./audio.js";
 import { createBrowserSessionCallbacks } from "./callbacks.js";
 import {
   createBrowserControlEmitter,
   type BrowserControlEmitter,
 } from "./control-emitter.js";
 import {
-  createBrowserMediaBridgeDefinition,
-  createDefaultBrowserMediaBridgeFactory,
-} from "./media-bridge.js";
-import {
   DEFAULT_BROWSER_SAMPLE_RATE,
   parseClientMessage,
   toBuffer,
   WS_OPEN,
 } from "./protocol.js";
+import { createSessionMediaBridge } from "./session-media.js";
 import { createBrowserSessionRequest } from "./session-request.js";
 import type {
   ActiveBrowserSession,
@@ -97,6 +97,17 @@ export class BrowserVoiceService {
     });
   }
 
+  /** Server-side only: tells the live session (model and browser) how a pending
+      action ended. Resolves to false when no live session awaits it. */
+  async resolveToolConfirmation(
+    sessionId: string,
+    resolution: ToolConfirmationResolution,
+  ): Promise<boolean> {
+    const active = Array.from(this.activeSessions.values())
+      .find((item) => item.sessionId === sessionId);
+    return await active?.session.resolveToolConfirmation?.(resolution) ?? false;
+  }
+
   async shutdown(): Promise<void> {
     await Promise.all(
       Array.from(this.activeSessions.keys()).map((socket) =>
@@ -133,40 +144,13 @@ export class BrowserVoiceService {
     const request = createBrowserSessionRequest(this.config, user, message);
     const browserSampleRate =
       this.config.media?.browserSampleRate ?? DEFAULT_BROWSER_SAMPLE_RATE;
-    const llmInputSampleRate = resolveSampleRate(
-      this.config.media?.llmInputSampleRate,
-      request,
-      browserSampleRate,
-    );
-
     let session: IVoiceSession | null = null;
-    const mediaBridge = (this.config.media?.bridgeFactory ??
-      createDefaultBrowserMediaBridgeFactory()).createMediaBridge({
-        definition:
-          this.config.media?.bridgeDefinition ??
-          createBrowserMediaBridgeDefinition(browserSampleRate),
-        browserSampleRate,
-        llmInputSampleRate,
-        options: {
-          config: {
-            enableAgc: this.config.media?.enableAgc ?? true,
-            enableRnnoise: this.config.media?.enableRnnoise ?? false,
-            enableNoiseGate: this.config.media?.enableNoiseGate ?? true,
-          },
-          onAudioToBrowser: (buffer) => {
-            if (socket.readyState === WS_OPEN) socket.send(buffer);
-          },
-        },
-        metadata: { sessionId: request.sessionId, provider: request.provider },
-      });
-    mediaBridge.onAudioToLlm((chunk) => {
-      session?.handleAudio(
-        adaptPcm16SampleRate(
-          chunk.payload,
-          chunk.sampleRate || browserSampleRate,
-          llmInputSampleRate,
-        ),
-      );
+    const mediaBridge = createSessionMediaBridge({
+      media: this.config.media,
+      request,
+      socket,
+      browserSampleRate,
+      getSession: () => session,
     });
 
     const callbacks = createBrowserSessionCallbacks({
@@ -182,7 +166,7 @@ export class BrowserVoiceService {
       session = await this.config.createSession(request, callbacks);
       await mediaBridge.init?.();
 
-      this.activeSessions.set(socket, {
+      const activeSession: ActiveBrowserSession = {
         sessionId: session.sessionId,
         request,
         session,
@@ -192,9 +176,17 @@ export class BrowserVoiceService {
         toolCallCount: 0,
         transcript: [],
         toolCalls: [],
-      });
+      };
+      this.activeSessions.set(socket, activeSession);
 
+      /* the browser may hang up at any await above or below: whoever notices
+         last must still close the provider session */
+      if (socket.readyState !== WS_OPEN) {
+        await this.endSession(socket, "user_hangup");
+        return;
+      }
       await session.start();
+      if (activeSession.isEnding) return;
       await mediaBridge.start();
 
       this.controlEmitter.emit(socket, {
@@ -223,7 +215,8 @@ export class BrowserVoiceService {
     reason: SessionEndReason,
   ): Promise<void> {
     const activeSession = this.activeSessions.get(socket);
-    if (!activeSession) return;
+    if (!activeSession || activeSession.isEnding) return;
+    activeSession.isEnding = true;
     let endedInput: BrowserVoiceSessionEndedInput | null = null;
 
     try {
@@ -276,7 +269,6 @@ export class BrowserVoiceService {
       });
     }
   }
-
 }
 
 export function createBrowserVoiceService(
