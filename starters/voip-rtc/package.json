@@ -7,7 +7,7 @@
     "build:sdk": "pnpm --dir ../.. build",
     "dev": "bun run scripts/dev/start.ts",
     "dev:server": "pnpm build:sdk && bun run scripts/dev/server.ts",
-    "dev:client": "vite --host 0.0.0.0",
+    "dev:client": "vite",
     "build": "pnpm build:sdk && vite build",
     "demo": "pnpm build:sdk && VITE_STUDIO_DEMO=1 VITE_VOICE_AUDIO_MODE=silent vite --host 127.0.0.1",
     "db:start": "bun run scripts/dev/db.ts start",

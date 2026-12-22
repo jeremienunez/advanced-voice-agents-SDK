@@ -255,6 +255,9 @@ pnpm --filter @voiceagentsdk/starter-voip-rtc dev
 
 Open `http://localhost:5177`.
 
+The page is served to this machine only. To open it from a phone on the same
+network, start with `VITE_DEV_HOST=0.0.0.0`, and stop it when you are done.
+
 No provider key yet? `RTC_E2E_FAKE_PROVIDER=1` simulates the realtime model. In
 the call settings pick the `Silence` input and start: an agent built with
 `schedule_follow_up` asks for an approval, so the whole loop can be tried.
