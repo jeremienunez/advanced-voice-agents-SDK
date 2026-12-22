@@ -13,6 +13,9 @@ export function createRtcStageRenderer(
       antialias: false,
       premultipliedAlpha: true,
     });
+    /* the hologram's shader already writes display colours: a second sRGB
+       encoding at the end of the post stack would wash the face out to grey */
+    renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     renderer.setClearColor(0x000000, 0);
     renderer.autoClear = false;

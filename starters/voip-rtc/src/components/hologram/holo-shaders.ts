@@ -112,7 +112,10 @@ void main(){
   gl_Position = vec4(scr, 0., 1.);
   /* uniform lattice dots: size barely varies, the order is the point —
      the dense scan layer renders finer (aScale) so it doesn't blow out */
-  gl_PointSize = (2.0 + 3.0*persp) * (1. + .1*rnd) * (1. + .25*iris) * aScale
+  /* dots follow the canvas: a large one would thin the face out to grey,
+     a small one would burn it to white */
+  float fill = clamp(uRes.y/330., .5, 1.) * clamp(uRes.y/470., 1., 4.);
+  gl_PointSize = (2.0 + 3.0*persp) * fill * (1. + .1*rnd) * (1. + .25*iris) * aScale
                * (1. - hair*.3);
 
   /* scan sweep */
@@ -135,7 +138,7 @@ void main(){
   float a=(.62+.2*fl)*(.78+.22*talk);
   /* the scan layer is ~16x denser than the lattice: rein in additive
      accumulation so the face glows instead of blowing out */
-  a *= mix(.32, 1., step(.99, aScale));
+  a *= mix(.32*clamp(uRes.y/520., 1., 1.7), 1., step(.99, aScale));
   /* dark hair: the structural lattice runs hot next to the reined-in
      face — without this the crown reads as a glowing swim cap */
   a *= 1. - hair*.55;
@@ -145,7 +148,8 @@ void main(){
   a *= mix(.18, 1., uPresence);    /* faint until materialized     */
   a *= 1.-lid*iris;                /* iris hides behind the lid    */
   if(uMood>2.5) a*=.45;            /* muted: the figure recedes    */
-  a += scan*.3*(1.-uMirror);
+  /* the dense face would burn to white under the sweep */
+  a += scan*mix(.06, .3, step(.99, aScale))*(1.-uMirror);
   a *= mirrorFade;
   vCol = col*(1.+scan*.8);
   vA = min(a,1.);
