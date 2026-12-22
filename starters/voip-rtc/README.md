@@ -217,10 +217,14 @@ Required/optional learning env:
 | `AGENT_RUNTIME_MEMORY_DRIVER` | `local` keeps runtime memory in-process; `redis` uses the Redis runtime memory adapter. |
 | `AGENT_RUNTIME_MEMORY_NAMESPACE` | Redis key namespace for runtime memory, default `agent-runtime`. |
 | `AGENT_RUNTIME_MEMORY_TTL_SECONDS` | TTL for runtime memory records, default `86400`. |
+| `AGENT_PENDING_ACTION_DRIVER` | `local` keeps tool approvals in-process; `redis` keeps them across restarts and servers. Production mode refuses `local`. |
+| `AGENT_PENDING_ACTION_NAMESPACE` | Redis key namespace for tool approvals, default `agent-runtime`. |
+| `AGENT_PENDING_ACTION_TTL_SECONDS` | Time left to decide, default `900`. |
+| `AGENT_PENDING_ACTION_MAX_OPEN_PER_SESSION` | Open approvals allowed per voice session, default `5`. |
 | `AGENT_LEARNING_MEMORY_DRIVER` | `local` keeps dev memory in-process; `redis` uses the production Redis memory adapter. |
 | `AGENT_LEARNING_MEMORY_NAMESPACE` | Redis key namespace for temporal learned memory, default `agent-learning`. |
 | `AGENT_LEARNING_MEMORY_TTL_SECONDS` | TTL for Redis temporal memory, default `2592000`. |
-| `REDIS_URL` | Required for temporal learned memory. |
+| `REDIS_URL` | Required by every `redis` driver above. |
 | `TEMPORAL_ADDRESS` | Required Temporal endpoint or local worker address. |
 | `TEMPORAL_NAMESPACE` | Temporal namespace, default `default`. |
 | `TEMPORAL_TASK_QUEUE` | Temporal task queue, default `agent-learning`. |
@@ -250,6 +254,10 @@ pnpm --filter @voiceagentsdk/starter-voip-rtc dev
 ```
 
 Open `http://localhost:5177`.
+
+No provider key yet? `RTC_E2E_FAKE_PROVIDER=1` simulates the realtime model. In
+the RTC Lab pick the `E2E silence` input and start: an agent built with
+`schedule_follow_up` asks for an approval, so the whole loop can be tried.
 
 The first screen is the guided onboarding flow. Use `Launchpad` after the local
 checks and required settings are clear.
@@ -281,6 +289,8 @@ The server listens on `http://localhost:8787` by default and exposes:
 | `POST /builder/prompt-plan` | Create a draft from identity and intent. |
 | `POST /builder/autonomous-knowledge` | Research, plan, provision, compile knowledge. |
 | `POST /builder/compile-agent` | Compose final prompt and activate the agent. |
+| `POST /builder/runtime/pending-actions/:id/approve` | Run an action waiting for a confirmation, then tell the voice session. |
+| `POST /builder/runtime/pending-actions/:id/reject` | Decline it without running anything. |
 | `POST /builder/onboarding/env` | Save allowlisted onboarding keys to `.env.local`. |
 | `POST /builder/onboarding/infra/:action` | Run `plan`, `apply`, `status`, or `destroy`. |
 
@@ -297,7 +307,7 @@ ticket verifier.
 | --- | --- |
 | `local` | Keeps local DX fallbacks such as query identity, dev-token auth, global active draft, and local memory. |
 | `demo` | Reserved for deployed demos that still bind explicit app adapters. |
-| `production` | Refuses query identity, query tokens, the dev-token verifier, implicit active agent fallback, and local runtime memory. |
+| `production` | Refuses query identity, query tokens, the dev-token verifier, implicit active agent fallback, local runtime memory, and in-memory tool approvals. |
 
 The voice runtime receives the verifier result as user context. Query params
 such as `tenantId` and `userId` are only dev-mode requested identity hints, not
@@ -374,6 +384,10 @@ Builder and knowledge env vars:
 - `AGENT_RUNTIME_MEMORY_DRIVER`
 - `AGENT_RUNTIME_MEMORY_NAMESPACE`
 - `AGENT_RUNTIME_MEMORY_TTL_SECONDS`
+- `AGENT_PENDING_ACTION_DRIVER`
+- `AGENT_PENDING_ACTION_NAMESPACE`
+- `AGENT_PENDING_ACTION_TTL_SECONDS`
+- `AGENT_PENDING_ACTION_MAX_OPEN_PER_SESSION`
 - `AGENT_LEARNING_MEMORY_DRIVER`
 - `AGENT_LEARNING_MEMORY_NAMESPACE`
 - `AGENT_LEARNING_MEMORY_TTL_SECONDS`
@@ -414,6 +428,7 @@ pnpm --filter @voiceagentsdk/starter-voip-rtc test:database-provisioning
 pnpm --filter @voiceagentsdk/starter-voip-rtc test:learning
 pnpm --filter @voiceagentsdk/starter-voip-rtc test:learning:bdd
 pnpm --filter @voiceagentsdk/starter-voip-rtc test:rtc-e2e
+pnpm --filter @voiceagentsdk/starter-voip-rtc test:browser-e2e
 ```
 
 Root-level debug regression:

@@ -1,5 +1,9 @@
 # Voice Agent SDK
 
+[![CI](https://github.com/jeremienunez/advanced-voice-agents-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/jeremienunez/advanced-voice-agents-sdk/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Status: alpha](https://img.shields.io/badge/status-alpha-orange.svg)
+
 > **Provider-pluggable SDK** for building production-ready primitives for low-latency conversational voice agents. Engineered with declarative prompts, secure tool execution, pgvector-backed knowledge bases, safe repository patterns, and background learning orchestration.
 
 In plain English: This framework turns **"make me an AI that talks"** into a structured, production-oriented agent runtime. By declaring explicit intent, boundaries, tools, and vector retrieval upfront, it prevents models from confidently hallucinating their way into your production systems.
@@ -11,8 +15,11 @@ In plain English: This framework turns **"make me an AI that talks"** into a str
 Install the SDK package in a downstream Node application:
 
 ```bash
-pnpm add @voiceagentsdk/core
+pnpm add @voiceagentsdk/core@alpha
 ```
+
+The first alpha is not on npm yet. Until it is, run `pnpm build && pnpm pack`
+in this repository and install the resulting tarball.
 
 Minimal imports:
 
@@ -65,7 +72,7 @@ Browse, search, and manage your compiled agents or active drafts. Supports one-c
 ![Agent Library](assets/screenshots/agent_library.png)
 
 ### Realtime RTC Lab
-An interactive testing playground. Connect to your local voice server, check your microphone levels, and inspect duplex transcripts and tool executions in real time.
+An interactive testing playground. Connect to your local voice server, check your microphone levels, and inspect duplex transcripts and tool executions in real time. Actions that need a confirmation show an approval card with their arguments and time limit.
 ![RTC Lab](assets/screenshots/rtc_lab.png)
 
 ### Onboarding & Environment Health
@@ -161,10 +168,13 @@ These are application-owned concerns. The SDK exposes ports and adapters so appl
 - Model output is untrusted.
 - Uploaded documents are untrusted data.
 - Tool execution requires server-side policy.
-- Runtime tool argument validation covers a basic JSON Schema subset (`required`,
-  primitive `type`, `enum`, numeric bounds). Complex schemas remain
-  application-owned unless a downstream app adds a stricter validator around
-  `ToolExecutionPolicyEngine`.
+- Tool arguments sent by the model are checked against the tool's JSON Schema:
+  types, nested objects and arrays, `additionalProperties`, `enum`/`const`,
+  string, array and numeric bounds, `pattern`, and `allOf`/`anyOf`/`oneOf`.
+  `$ref`, `format` and `if`/`then` are not evaluated: pass `validateArguments`
+  to `ToolExecutionPolicyEngine` to add your own validator (Ajv, Zod...).
+- A sensitive tool runs only after a person approves it on the server. The
+  decision then reaches the live session through `resolveToolConfirmation`.
 - Auth is application-owned through ports such as `AuthTicketPort`.
 - Query identity is dev-only.
 - Local state is dev-only for sensitive workflows.
@@ -355,6 +365,7 @@ To keep this guide concise, the comprehensive technical tables are grouped below
 | Command | Target Action |
 | :--- | :--- |
 | `pnpm audit:solid` | **The Master Gate**: Executes all static cruiser rules, SRP checks, and full BDD test suites. |
+| `pnpm audit:browser` | Drives the starter's production bundle in Chromium: every mode, approval, rejection, learning. Needs a browser (see `CONTRIBUTING.md`). |
 | `pnpm audit:architecture` | Uses Dependency Cruiser to prevent import cycles, boundary leaks, or package coupling. |
 | `pnpm audit:responsibility` | Verifies Single Responsibility Rules (max 5 exports per file, 1 component per TSX leaf). |
 | `pnpm audit:secrets` | Scans workspace source files for accidentally hardcoded credentials or API keys. |
@@ -382,6 +393,11 @@ To keep this guide concise, the comprehensive technical tables are grouped below
 | `pnpm test:cascaded-tool-timeout:bdd` | Verifies cascaded tool callbacks time out instead of hanging the session forever. |
 | `pnpm test:browser-tool-call-state:bdd` | Verifies browser voice snapshots upsert tool-call state by provider call ID. |
 | `pnpm test:pending-action-expiry-quota:bdd` | Verifies pending tool confirmations expire and enforce per-session open-action quotas. |
+| `pnpm test:pending-action-durability:bdd` | Verifies Redis-backed approvals survive a restart and accept one decision only. |
+| `pnpm test:pending-action-decision-routes:bdd` | Verifies approve/reject routes, their errors, and that the voice session learns the outcome. |
+| `pnpm test:tool-confirmation-loop:bdd` | Verifies an approval, rejection or expiry reaches the model and the browser. |
+| `pnpm test:tool-argument-schema:bdd` | Verifies the JSON Schema rules applied to model-supplied arguments. |
+| `pnpm test:browser-session-end:bdd` | Verifies hanging up keeps the transcript and still delivers the learning outcome. |
 | `pnpm test:tool-execution-policy-engine:bdd` | Checks runtime schema validation, authorization, call limits, timeouts, audit, and redaction. |
 | `pnpm test:starter-production-mode:bdd` | Verifies production starter mode refuses local-only fallbacks. |
 | `pnpm test:memory-store-port:bdd` | Validates in-memory and Redis persistence behaviors inside the voice sessions. |
@@ -409,6 +425,7 @@ To keep this guide concise, the comprehensive technical tables are grouped below
 | `pnpm test:debug-audio:bdd` | Verifies local audio dump safety policies (0700/0600 folder permissions). |
 | `pnpm test:runtime-tool-call` | Evaluates functional tool calling protocols. |
 | `pnpm test:rtc-e2e` | Runs an end-to-end WebSocket voice communication test. |
+| `pnpm test:browser-e2e` | Runs the browser smoke test behind `audit:browser`. |
 
 </details>
 
@@ -423,6 +440,9 @@ To keep this guide concise, the comprehensive technical tables are grouped below
 *   `GET /.well-known/agent-card.json` : Publishes the A2A Agent Card with its JSON-RPC supported interface for mailbox interoperability.
 *   `POST /a2a` : Accepts A2A JSON-RPC mailbox task requests and returns A2A `task`/`message` objects.
 *   `POST /mcp` : Accepts MCP Streamable HTTP JSON-RPC tool requests; use `agentId` to select a compiled draft's runtime tools and call A2A mailbox tools. POST requests must send `Accept: application/json, text/event-stream`; initial `initialize` can negotiate `2025-11-25` through `params.protocolVersion`, and subsequent requests should include `MCP-Protocol-Version`.
+
+*   `POST /builder/runtime/pending-actions/:id/approve` : Runs the stored tool call, then tells the live voice session.
+*   `POST /builder/runtime/pending-actions/:id/reject` : Declines it without running anything. Both answer `404` (unknown), `409` (already decided or expired) or `502` (the tool failed).
 
 ### Installation & Provisioning
 *   `GET /builder/onboarding` : Evaluates local prerequisites (Docker, CLI tools) and lists redacted setup metrics.
@@ -482,6 +502,7 @@ To keep this guide concise, the comprehensive technical tables are grouped below
 ### 4. Background Learning & State Memory (Temporal / Redis / Neo4j)
 *   `REDIS_URL` : Primary Redis cache database.
 *   `AGENT_RUNTIME_MEMORY_DRIVER` : Set to `redis` to share conversation state contexts horizontally (default: `local`).
+*   `AGENT_PENDING_ACTION_DRIVER` : Set to `redis` to keep tool approvals across restarts and servers (default: `local`, refused in production mode).
 *   `AGENT_LEARNING_ENABLED` : Triggers background analytics and version updates upon call completion (default: `true`).
 *   `AGENT_LEARNING_WORKFLOW_DRIVER` : Set to `temporal` to offload background learning to microservices (default: `local`).
 *   `AGENT_LEARNING_MEMORY_DRIVER` : Storage system for factual memories (`local` or `redis`).

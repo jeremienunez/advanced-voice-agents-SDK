@@ -29,11 +29,11 @@ L'ancien doublon `server/src/**` a ete supprime.
 - `src/server/media`
   - public media export facade
 - `src/server/adapters/fastify`
-  - placeholder adapter contract for the next sprint
+  - Fastify plugin that connects trusted users to the browser voice service
 
 ## Not Kept In Core
 
 Product routes, controllers, repositories, jobs, emails, schemas, prompts,
-tools and domain services are intentionally outside `src`. The next sprint
-will add ports/adapters for tenant resolution, secrets, provider factories,
-media bridge factories, tools, prompts and database adapters.
+tools and domain services are intentionally outside `src`. They plug in
+through ports: tenant resolution, secrets, provider factories, media bridge
+factories, tools, prompts and database adapters.
