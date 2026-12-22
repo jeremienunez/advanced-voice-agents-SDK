@@ -1,5 +1,33 @@
 # Changelog
 
+## feat: studio du starter repense autour de quatre ecrans
+
+Status: implemented
+Date: 2026-12-22
+
+### Intent
+
+L'interface du starter melangeait francais et anglais, repetait les memes
+informations sur plusieurs ecrans et n'etait pas utilisable sur telephone.
+
+### Changement de comportement
+
+- Quatre ecrans: Agents, Builder, Call, Setup. Le Command Center, le Hub et le
+  carousel 3D disparaissent; `?mode=command` ouvre Agents.
+- Interface en anglais partout, themes clair et sombre, telephone et tablette.
+- Le Hologramme occupe l'ecran d'appel. Son contraste est retabli: les couleurs
+  du shader etaient encodees deux fois en sRGB.
+- La conversation reunit ce qui est dit et les outils utilises, et reste lisible
+  apres l'appel avec le resultat d'apprentissage.
+
+### Journal
+
+- Starter: vues Simple et Complete, palette de commandes, approbation des
+  actions sur l'ecran d'appel.
+- Starter: `pnpm demo`, studio complet sans serveur ni cle.
+- Tests: navigation, modele de l'ecran d'appel et de la page Setup; le parcours
+  navigateur suit les nouveaux ecrans.
+
 ## feat: boucles de session et de confirmation completes
 
 Status: implemented

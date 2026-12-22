@@ -53,7 +53,7 @@ try {
 
 async function scenarioEveryModeRenders(browser: Browser, siteUrl: string) {
   const { page, problems } = await openPage(browser);
-  for (const mode of ["command", "builder", "agents", "environment", "rtc"]) {
+  for (const mode of ["agents", "builder", "rtc", "environment"]) {
     await page.goto(`${siteUrl}/?mode=${mode}`);
     await page.locator("h1").first().waitFor();
     await page.waitForLoadState("networkidle");
@@ -70,18 +70,17 @@ async function scenarioApprovedActionReachesTheConversation(
   const { page, problems } = await openPage(browser);
   await startSilentSession(page, siteUrl);
 
-  const card = page.getByRole("article", { name: /asks to run schedule_follow_up/ });
+  const card = page.getByRole("article", { name: /asks to run “schedule follow up”/ });
   await card.getByText("Send the route plan").waitFor();
   await card.getByRole("button", { name: "Approve" }).click();
   await card.waitFor({ state: "detached" });
   await transcriptLine(page, "follow_up_scheduled").waitFor();
 
-  await page.getByRole("button", { name: "Stop", exact: true }).click();
-  await page.locator(".learningTimelineSteps .active", { hasText: "applied" }).waitFor();
+  await page.getByRole("button", { name: "End", exact: true }).click();
+  await page.locator(".callRecap .learning.applied").waitFor();
   await transcriptLine(page, "follow_up_scheduled").waitFor();
 
-  await page.getByRole("button", { name: /diagnostics/i }).first().click();
-  await page.locator(".toolCall.completed", { hasText: "schedule_follow_up" }).waitFor();
+  await page.locator(".toolCall.completed", { hasText: "schedule follow up" }).waitFor();
 
   assertNoProblems(problems);
   await page.context().close();
@@ -92,7 +91,7 @@ async function scenarioRejectedActionIsReported(browser: Browser, siteUrl: strin
   const { page, problems } = await openPage(browser);
   await startSilentSession(page, siteUrl);
 
-  const card = page.getByRole("article", { name: /asks to run schedule_follow_up/ });
+  const card = page.getByRole("article", { name: /asks to run “schedule follow up”/ });
   await card.getByRole("button", { name: "Reject" }).click();
   await card.waitFor({ state: "detached" });
   await transcriptLine(page, "rejected").waitFor();
@@ -108,12 +107,11 @@ async function scenarioRejectedActionIsReported(browser: Browser, siteUrl: strin
 
 async function startSilentSession(page: Page, siteUrl: string): Promise<void> {
   await page.goto(`${siteUrl}/?mode=rtc`);
-  await page.locator("select[name=audioMode]").selectOption("silent");
-  await page.getByRole("button", { name: "Start RTC" }).click();
+  await page.getByRole("button", { name: "Start call" }).click();
 }
 
 function transcriptLine(page: Page, text: string) {
-  return page.locator(".rtcLiveTranscript", { hasText: text });
+  return page.locator(".turn.assistant", { hasText: text });
 }
 
 async function openPage(browser: Browser): Promise<{ page: Page; problems: string[] }> {
@@ -149,6 +147,7 @@ async function buildBundle(): Promise<void> {
       env: {
         ...process.env,
         VITE_BUILDER_API_URL: `http://127.0.0.1:${serverPort}/builder`,
+        VITE_VOICE_AUDIO_MODE: "silent",
         VITE_VOICE_CONFIG_URL: `http://127.0.0.1:${serverPort}/config`,
         VITE_VOICE_WS_URL: `ws://127.0.0.1:${serverPort}/voice/ws?tenantId=local&userId=demo`,
       },

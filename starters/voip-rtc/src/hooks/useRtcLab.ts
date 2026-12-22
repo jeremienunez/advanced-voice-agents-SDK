@@ -7,7 +7,8 @@ import { useEffect, useMemo, useState } from "react";
 import { DEFAULT_CONFIG_URL, DEFAULT_WS_URL } from "../api/constants.js";
 import { fetchRuntimeConfig } from "../api/runtimeApi.js";
 import type { CompiledAgentSummary } from "../domain/builder/types.js";
-import { eventFromMessage, type EventLogEntry } from "../domain/runtime/events.js";
+import { isCallActive } from "../domain/runtime/call-status.js";
+import { recordMessage, type EventLogEntry } from "../domain/runtime/events.js";
 import {
   createFallbackRuntimeProviders,
   initialSnapshot,
@@ -24,7 +25,9 @@ export function useRtcLab(compiledAgent: CompiledAgentSummary | null) {
   const [model, setModel] = useState("");
   const [voice, setVoice] = useState("");
   const [audioMode, setAudioMode] =
-    useState<BrowserVoiceAudioMode>("microphone");
+    useState<BrowserVoiceAudioMode>(
+      import.meta.env.VITE_VOICE_AUDIO_MODE === "silent" ? "silent" : "microphone",
+    );
   const [wsUrl, setWsUrl] = useState(
     withWsAuthToken(import.meta.env.VITE_VOICE_WS_URL ?? DEFAULT_WS_URL),
   );
@@ -46,9 +49,7 @@ export function useRtcLab(compiledAgent: CompiledAgentSummary | null) {
       callbacks: {
         onSnapshot: setSnapshot,
         onMessage: (message) => {
-          setEvents((current) =>
-            [eventFromMessage(message), ...current].slice(0, 24),
-          );
+          setEvents((current) => recordMessage(current, message));
         },
         onError: (error) => {
           if (audioMode === "microphone") {
@@ -111,10 +112,7 @@ export function useRtcLab(compiledAgent: CompiledAgentSummary | null) {
     runtimeConfig?.providers ?? createFallbackRuntimeProviders();
   const selectedProvider =
     providerOptions.find((item) => item.id === provider) ?? providerOptions[0];
-  const isActive =
-    snapshot.state !== "idle" &&
-    snapshot.state !== "ended" &&
-    snapshot.state !== "error";
+  const isActive = isCallActive(snapshot.state);
   const canStart = Boolean(selectedProvider?.enabled) && !isActive;
 
   return {
@@ -160,3 +158,5 @@ function withWsAuthToken(url: string): string {
     return url;
   }
 }
+
+export type RtcCall = ReturnType<typeof useRtcLab>;

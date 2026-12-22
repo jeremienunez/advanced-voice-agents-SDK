@@ -62,7 +62,7 @@ function scenarioDefaultSelectionPrefersTheActiveAgent(): string {
 
 function scenarioReadinessLabelsAreCoherent(): string {
   assert(
-    readinessLabel(makeAgent({ canRunRtc: true })) === "Ready for RTC",
+    readinessLabel(makeAgent({ canRunRtc: true })) === "Ready to call",
     "runnable agents must read ready",
   );
   assert(

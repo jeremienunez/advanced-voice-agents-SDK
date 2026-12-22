@@ -1,83 +1,89 @@
 import { Button } from "../../../components/ui/Button.js";
-import { Panel } from "../../../components/ui/Panel.js";
 import { TextareaField } from "../../../components/ui/TextareaField.js";
 import { TextField } from "../../../components/ui/TextField.js";
-import type { BuilderIdentity } from "../../../domain/builder/types.js";
+import type { BuilderState } from "../../../hooks/useBuilderLab.js";
+import { BuilderModels } from "./BuilderModels.js";
 
-export function IdentityIntentPanel({
-  form,
-  busy,
-  canAnalyze,
-  updateField,
-  analyzeIntent,
-}: {
-  form: BuilderIdentity;
-  busy: string | null;
-  canAnalyze: boolean;
-  updateField: (key: keyof BuilderIdentity, value: string) => void;
-  analyzeIntent: () => Promise<void>;
-}) {
+export function IdentityIntentPanel({ builder }: { builder: BuilderState }) {
+  const { busy, canAnalyze, form, updateField } = builder;
   return (
-    <Panel title="1. Identity + Intent">
-      <div className="formGrid">
-        <TextField
-          label="Builder first name"
-          name="builderFirstName"
-          placeholder="Camille"
-          value={form.builderFirstName}
-          onValueChange={(value) => updateField("builderFirstName", value)}
-        />
-        <TextField
-          label="Builder last name"
-          name="builderLastName"
-          placeholder="Martin"
-          value={form.builderLastName}
-          onValueChange={(value) => updateField("builderLastName", value)}
-        />
-        <TextField
-          label="Public agent name"
-          name="publicAgentName"
-          placeholder="Route des Vins Concierge"
-          value={form.publicAgentName}
-          onValueChange={(value) => updateField("publicAgentName", value)}
-        />
-      </div>
-      <TextareaField
-        label="Main intent"
-        name="intent"
-        placeholder="Construire un agent vocal pour aider une agence de voyage a conseiller des itineraires sur les routes des vins."
-        value={form.intent}
-        onValueChange={(value) => updateField("intent", value)}
+    <form
+      className="builderForm"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void builder.analyzeIntent();
+      }}
+    >
+      <TextField
+        label="Agent name"
+        name="publicAgentName"
+        onValueChange={(value) => updateField("publicAgentName", value)}
+        placeholder="Wine Route Concierge"
+        required
+        value={form.publicAgentName}
       />
-      <div className="formGrid">
+      <TextareaField
+        hint="Say it as you would brief a new colleague."
+        label="What should it do?"
+        name="intent"
+        onValueChange={(value) => updateField("intent", value)}
+        placeholder="Help callers plan a day on the wine routes: ask what they like, suggest two or three estates, and check opening hours."
+        required
+        rows={4}
+        value={form.intent}
+      />
+      <div className="fieldGrid wide">
         <TextareaField
-          label="Must do"
+          hint="One rule per line."
+          label="Always"
           name="mustDo"
-          placeholder={
-            "Repondre en phrases courtes\nCiter les sources knowledge\nDemander les preferences de voyage"
-          }
-          value={form.mustDo}
           onValueChange={(value) => updateField("mustDo", value)}
+          placeholder={"Answer in short sentences\nSay which source an answer comes from"}
+          value={form.mustDo}
         />
         <TextareaField
-          label="Must never do"
+          hint="One rule per line."
+          label="Never"
           name="mustNotDo"
-          placeholder={
-            "Inventer une appellation ou un tarif\nConfondre conseil touristique et medical\nExecuter une action sans confirmation"
-          }
-          value={form.mustNotDo}
           onValueChange={(value) => updateField("mustNotDo", value)}
+          placeholder={"Invent a price or an estate\nBook without the caller's yes"}
+          value={form.mustNotDo}
         />
       </div>
-      <div className="actions">
+      <div className="fieldGrid wide">
+        <TextField
+          autoComplete="given-name"
+          label="Your first name"
+          name="builderFirstName"
+          onValueChange={(value) => updateField("builderFirstName", value)}
+          required
+          value={form.builderFirstName}
+        />
+        <TextField
+          autoComplete="family-name"
+          label="Your last name"
+          name="builderLastName"
+          onValueChange={(value) => updateField("builderLastName", value)}
+          required
+          value={form.builderLastName}
+        />
+      </div>
+      <BuilderModels
+        config={builder.config}
+        onSelectionChange={builder.updateBuilderSystemSelection}
+        value={builder.builderSystem}
+      />
+      <div className="panelActions">
         <Button
-          onClick={() => void analyzeIntent()}
           disabled={!canAnalyze || Boolean(busy)}
-          variant="primary"
+          type="submit"
+          variant={builder.draft ? "default" : "primary"}
         >
-          {busy === "prompt" ? "Analyzing" : "Analyze intent"}
+          {busy === "prompt"
+            ? "Drafting…"
+            : builder.draft ? "Draft the behavior again" : "Draft the behavior"}
         </Button>
       </div>
-    </Panel>
+    </form>
   );
 }

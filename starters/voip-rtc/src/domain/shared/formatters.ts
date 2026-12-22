@@ -1,16 +1,6 @@
-import type { KnowledgeDocument } from "../builder/knowledge.js";
-
-export function formatDocumentMetadata(document: KnowledgeDocument): string {
-  if (!document.metadata) return "";
-  const rowCount = document.metadata.rowCount;
-  const columns = document.metadata.columns;
-  const rowLabel = typeof rowCount === "number" ? `, ${rowCount} rows` : "";
-  const columnLabel = Array.isArray(columns) ? `, ${columns.length} cols` : "";
-  return rowLabel || columnLabel ? `${rowLabel}${columnLabel}` : "";
-}
-
 export function formatUsd(value: number): string {
-  return `$${value.toFixed(4)}`;
+  /* research runs cost fractions of a cent: keep them visible */
+  return `$${value.toFixed(value > 0 && value < 0.01 ? 4 : 2)}`;
 }
 
 export function formatDuration(ms: number): string {

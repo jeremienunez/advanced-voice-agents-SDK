@@ -18,7 +18,7 @@ export function SelectField({
 }) {
   return (
     <label className="field">
-      <span>{label}</span>
+      <span className="fieldLabel">{label}</span>
       <select
         {...selectProps}
         onChange={(event) => onValueChange(event.target.value)}

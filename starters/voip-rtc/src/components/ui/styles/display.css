@@ -1,0 +1,249 @@
+.icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+/* ─── Status ─── */
+.statusTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--studio-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.statusTag::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.statusTag.ready {
+  color: var(--studio-success);
+}
+
+.statusTag.ready::before {
+  background: currentColor;
+}
+
+.statusTag.warning {
+  color: var(--studio-warning);
+}
+
+.statusTag.error {
+  color: var(--studio-danger);
+}
+
+/* ─── Messages ─── */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: var(--radius);
+  background: var(--studio-sunken);
+  color: var(--studio-text);
+}
+
+.notice .icon {
+  margin-top: 2px;
+}
+
+.noticeBody {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.noticeBody strong {
+  display: block;
+  color: inherit;
+  font-weight: 600;
+}
+
+.notice.warning {
+  background: var(--studio-warning-soft);
+  color: var(--studio-warning);
+}
+
+.notice.error {
+  background: var(--studio-danger-soft);
+  color: var(--studio-danger);
+}
+
+.notice.success {
+  background: var(--studio-success-soft);
+  color: var(--studio-success);
+}
+
+.emptyState {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 56px 24px;
+  text-align: center;
+}
+
+.emptyState p {
+  max-width: 44ch;
+  color: var(--studio-muted);
+}
+
+.emptyState .btn {
+  margin-top: 10px;
+}
+
+/* ─── Facts ─── */
+.facts {
+  display: grid;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: minmax(96px, 38%) minmax(0, 1fr);
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--studio-line);
+}
+
+.facts > div:first-child {
+  border-top: 0;
+}
+
+.facts dt {
+  color: var(--studio-muted);
+}
+
+.facts dd {
+  color: var(--studio-ink);
+  overflow-wrap: anywhere;
+}
+
+.facts dd small {
+  display: block;
+  color: var(--studio-muted);
+  font-size: var(--text-xs);
+}
+
+/* ─── Work in progress ─── */
+.workStrip {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px 16px;
+  border-radius: var(--radius);
+  background: var(--studio-action-soft);
+  color: var(--studio-ink);
+}
+
+.workStrip p {
+  color: var(--studio-text);
+}
+
+.workStripBar {
+  position: relative;
+  height: 3px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(var(--studio-action-rgb), 0.18);
+}
+
+.workStripBar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 34%;
+  border-radius: inherit;
+  background: var(--studio-action);
+  animation: workSlide 1.5s ease-in-out infinite;
+}
+
+@keyframes workSlide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+
+/* ─── Disclosure ─── */
+.disclosure {
+  border-top: 1px solid var(--studio-line);
+}
+
+.disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  color: var(--studio-ink);
+  font-weight: 550;
+  cursor: pointer;
+  list-style: none;
+}
+
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure > summary .icon {
+  color: var(--studio-muted);
+  transition: transform var(--ease);
+}
+
+.disclosure[open] > summary .icon {
+  transform: rotate(90deg);
+}
+
+.disclosureAside {
+  margin-left: auto;
+  color: var(--studio-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.disclosureBody {
+  padding: 4px 0 20px;
+}
+
+/* ─── Page frame shared by every screen but the call ─── */
+.page {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+  min-height: 100%;
+  padding: 32px clamp(16px, 3vw, 40px) 48px;
+}
+
+.pageHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+.pageHeader p {
+  max-width: 62ch;
+  margin-top: 6px;
+  color: var(--studio-muted);
+}
+
+.pageActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.codeBlock {
+  max-height: 340px;
+  margin: 0;
+  padding: 14px 16px;
+  overflow: auto;
+  border-radius: var(--radius);
+  background: var(--stage-bg);
+  color: var(--stage-ink);
+  line-height: 1.6;
+}

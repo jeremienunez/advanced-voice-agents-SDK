@@ -221,3 +221,5 @@ export function useBuilderLab({
     compileAgent,
   };
 }
+
+export type BuilderState = ReturnType<typeof useBuilderLab>;

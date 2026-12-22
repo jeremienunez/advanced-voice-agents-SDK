@@ -1,0 +1,77 @@
+.builderInspector {
+  display: grid;
+  min-width: 0;
+}
+
+.inspectorStage {
+  position: relative;
+  height: 300px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(90% 60% at 50% 100%, #23233a 0%, transparent 70%),
+    var(--stage-bg);
+}
+
+.inspectorStage p {
+  position: absolute;
+  inset: auto 0 0;
+  /* above the shared hologram canvas (z 2) */
+  z-index: 3;
+  padding: 36px 16px 14px;
+  background: linear-gradient(transparent, rgba(13, 13, 18, 0.92) 62%);
+  color: var(--stage-ink);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.disclosure + .disclosure {
+  border-bottom: 1px solid var(--studio-line);
+}
+
+.agentRx {
+  display: grid;
+  gap: 12px;
+}
+
+.agentRxIssue {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--studio-warning-soft);
+  color: var(--studio-warning);
+}
+
+.agentRxIssue strong {
+  display: block;
+  font-weight: 600;
+}
+
+.agentRx li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--studio-line);
+}
+
+.agentRx li span::first-letter {
+  text-transform: uppercase;
+}
+
+.agentRx li small {
+  color: var(--studio-muted);
+}
+
+.agentRx li[data-status="completed"] small {
+  color: var(--studio-success);
+}
+
+.agentRx li[data-status="failed"] small {
+  color: var(--studio-danger);
+}
+
+.builderInspector .codeBlock {
+  max-height: 260px;
+  white-space: pre-wrap;
+}

@@ -19,7 +19,7 @@ export function ToolApprovalCard({
   return (
     <article className="toolApprovalCard" aria-labelledby={titleId}>
       <header>
-        <h3 id={titleId}>The agent asks to run {approval.toolName}</h3>
+        <h3 id={titleId}>The agent asks to run “{approval.toolName.replaceAll("_", " ")}”</h3>
         {canDecide && remainingMs !== null ? (
           <span className="toolApprovalDeadline">
             Expires in {formatDuration(remainingMs)}

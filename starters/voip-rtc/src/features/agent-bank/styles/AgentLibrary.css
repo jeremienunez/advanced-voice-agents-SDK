@@ -1,0 +1,146 @@
+.libraryLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 372px);
+  align-items: start;
+  gap: 32px;
+}
+
+.libraryMain {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.libraryTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.librarySearch {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--studio-line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--studio-muted);
+}
+
+.librarySearch:focus-within {
+  outline: 2px solid var(--studio-action);
+  outline-offset: 1px;
+}
+
+.librarySearch input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--studio-ink);
+}
+
+.libraryLoading {
+  padding: 40px 0;
+  color: var(--studio-muted);
+}
+
+.agentRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 20px;
+  width: 100%;
+  padding: 15px 14px;
+  border: 0;
+  border-top: 1px solid var(--studio-line);
+  background: transparent;
+  text-align: left;
+  transition: background var(--ease);
+}
+
+.agentList li:last-child .agentRow {
+  border-bottom: 1px solid var(--studio-line);
+}
+
+.agentRow:hover {
+  background: var(--studio-sunken);
+}
+
+.agentRow[aria-pressed="true"] {
+  background: var(--studio-action-soft);
+}
+
+.agentRow .statusTag {
+  justify-self: end;
+}
+
+.agentRowName {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.agentRowName strong {
+  overflow: hidden;
+  color: var(--studio-ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agentRowName em {
+  color: var(--studio-action);
+  font-size: var(--text-sm);
+  font-style: normal;
+}
+
+.agentRowIntent {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agentRowMeta {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0;
+  color: var(--studio-muted);
+  font-size: var(--text-sm);
+  white-space: pre;
+}
+
+.agentRowMeta time {
+  margin-left: auto;
+}
+
+@media (max-width: 1080px) {
+  .libraryLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* the selected agent stays on top: its actions are what you came for */
+  .agentSheet {
+    order: -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .agentRow {
+    padding-inline: 4px;
+  }
+
+  .agentRowIntent {
+    display: -webkit-box;
+    grid-column: 1 / -1;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}

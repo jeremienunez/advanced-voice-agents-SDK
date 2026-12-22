@@ -10,7 +10,7 @@ export function NumberField({
 }) {
   return (
     <label className="field">
-      <span>{label}</span>
+      <span className="fieldLabel">{label}</span>
       <input
         {...inputProps}
         type="number"

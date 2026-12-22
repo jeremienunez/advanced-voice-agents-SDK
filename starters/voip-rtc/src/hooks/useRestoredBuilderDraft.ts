@@ -55,7 +55,7 @@ export function useRestoredBuilderDraft({
     setDocuments(restoredDraft.knowledgePlan?.documents ?? []);
     setSelectedTools(restoredDraft.selectedTools);
     setResearchReport(null);
-    setMessage(`Resumed ${restoredDraft.identity.publicAgentName}`);
+    setMessage(null);
     onRestoredDraftConsumed();
   }, [
     onRestoredDraftConsumed,

@@ -726,7 +726,7 @@ Cette persistence est propre au starter. Ce n'est pas une obligation du SDK.
 Quand l'utilisateur lance une session RTC:
 
 ```text
-React RtcLab
+React CallScreen
   -> useRtcLab().startRtc()
   -> BrowserVoiceSessionClient.connect({ provider, model, voice, agent })
   -> websocket /voice/ws

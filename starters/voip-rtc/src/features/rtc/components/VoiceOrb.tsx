@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { VoiceAffect } from "@voiceagentsdk/core/client/browser";
 import type { AffectSignal } from "../../../components/hologram/face/affect.js";
 import { gazeTarget } from "../../../components/hologram/holo-motion.js";
@@ -14,7 +14,6 @@ import {
   syncRendererSize,
 } from "./rtc-stage-renderer.js";
 import { createRtcStageScene } from "./rtc-stage-scene.js";
-import "../styles/components/VoiceOrb.css";
 
 interface VoiceSignal {
   isListening: boolean;
@@ -52,21 +51,12 @@ export function VoiceOrb({
   const affectRef = useRef<(VoiceAffect & { at: number }) | null>(affect);
   const framedAffectRef = useRef<AffectSignal | null>(null);
   affectRef.current = affect;
-  const [renderError, setRenderError] = useState<string | null>(null);
+  const [renderError, setRenderError] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(prefersStaticMotion);
   const staticRenderRef = useRef<(() => void) | null>(null);
   const level = Math.min(1, Math.max(0, outputLevel));
   const isListening = state === "listening";
   const isSpeaking = state === "speaking";
-  const visualLevel = isMuted ? 0 : Math.max(level, isListening ? 0.12 : 0);
-  const orbStyle = {
-    "--voice-level": visualLevel.toFixed(3),
-    "--orb-scale": (0.98 + visualLevel * 0.09).toFixed(3),
-    "--aura-opacity": (isMuted ? 0.18 : 0.32 + visualLevel * 0.42).toFixed(3),
-    "--aura-scale": (0.94 + visualLevel * 0.18).toFixed(3),
-    "--holo-blur": `${Math.round(44 + visualLevel * 52)}px`,
-  } as CSSProperties;
-
   useEffect(() => {
     signalRef.current = { isListening, isMuted, isSpeaking, level, bands: outputBands };
     staticRenderRef.current?.(); /* reduced motion: one frame per state change */
@@ -82,14 +72,14 @@ export function VoiceOrb({
        GL context immediately, and a remount (StrictMode, motion flip)
        must not inherit that dead context */
     const canvas = document.createElement("canvas");
-    canvas.className = "voice-orb-canvas";
+    canvas.className = "voiceStageCanvas";
     canvas.setAttribute("aria-hidden", "true");
     field.prepend(canvas);
 
     const renderer = createRtcStageRenderer(canvas);
     if (!renderer) {
       canvas.remove();
-      setRenderError("webgl unavailable");
+      setRenderError(true);
       return undefined;
     }
     const stage = createRtcStageScene(1001); /* distinct blink/idle seed */
@@ -201,31 +191,16 @@ export function VoiceOrb({
 
   return (
     <div
-      className={`voice-orb ${state} ${isMuted ? "muted" : ""}`}
-      style={orbStyle}
-      aria-label={`Agent voice visualizer: ${state}`}
+      aria-label={`Agent: ${state}`}
+      className={isMuted ? "voiceStage muted" : "voiceStage"}
+      ref={fieldRef}
+      role="img"
     >
-      <div className="voice-orb-stage">
-        <div className="voice-orb-field" ref={fieldRef}>
-          {renderError ? (
-            <div className="voice-orb-fallback">{renderError}</div>
-          ) : null}
-        </div>
-      </div>
-      <div className="voice-orb-caption">
-        {captionForState({ isListening, isMuted, isSpeaking })}
-      </div>
+      {renderError ? (
+        <p className="voiceStageFallback">
+          This browser cannot draw the agent. The call still works.
+        </p>
+      ) : null}
     </div>
   );
-}
-
-function captionForState(input: {
-  isListening: boolean;
-  isMuted: boolean;
-  isSpeaking: boolean;
-}): string {
-  if (input.isMuted) return "mute";
-  if (input.isSpeaking) return "agent voice";
-  if (input.isListening) return "listening";
-  return "system idle";
 }

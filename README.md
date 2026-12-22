@@ -57,27 +57,29 @@ pnpm dev:voip-rtc
 
 ## Voice Agent Studio
 
-The VOIP RTC starter includes an advanced, visual web-based management suite to run, build, and audit your voice agents from a single console.
+The VOIP RTC starter includes a web studio with four screens. `⌘K` (or `Ctrl K`) reaches any of them, and the Simple view hides the technical parts.
 
-### Command Center
-The central operational dashboard to launch quick voice tests, monitor environment health, and track recent agent compilation and learning histories.
-![Command Center](assets/screenshots/command_center.png)
+Try it with sample agents and a scripted call, no server and no key needed:
 
-### Guided Agent Builder
-A step-by-step compiler interface that walks you through defining agent identity, compiling system prompts, structuring pgvector database tables, and hooking executable tools.
-![Agent Builder](assets/screenshots/agent_builder.png)
+```bash
+pnpm --filter @voiceagentsdk/starter-voip-rtc demo
+```
 
-### Agent Library
-Browse, search, and manage your compiled agents or active drafts. Supports one-click rollbacks to previous versions and displays detailed system logs.
-![Agent Library](assets/screenshots/agent_library.png)
+### Agents
+Every compiled agent and draft in one list, with search and filters. Call one, pick up a draft where you left it, or go back to its previous version.
+![Agents](assets/screenshots/agents.png)
 
-### Realtime RTC Lab
-An interactive testing playground. Connect to your local voice server, check your microphone levels, and inspect duplex transcripts and tool executions in real time. Actions that need a confirmation show an approval card with their arguments and time limit.
-![RTC Lab](assets/screenshots/rtc_lab.png)
+### Builder
+Six steps from a purpose to an agent you can call: purpose, behavior, knowledge, database, tools, and a review that compiles it.
+![Builder](assets/screenshots/builder.png)
 
-### Onboarding & Environment Health
-Guided configuration tool to verify local CLI engines (Docker, Kubernetes, Terraform) and securely save LLM keys and vector credentials.
-![Onboarding & Environment Setup](assets/screenshots/onboarding_environment.png)
+### Call
+Talk to the agent and read the conversation as it happens, with every tool it uses. An action that needs your approval shows its arguments and the time left. After the call, the recap says what the agent learned.
+![Call](assets/screenshots/call.png)
+
+### Setup
+What is missing before the first call, with the field to fill in right there: keys, databases, and local infrastructure.
+![Setup](assets/screenshots/setup.png)
 
 ---
 

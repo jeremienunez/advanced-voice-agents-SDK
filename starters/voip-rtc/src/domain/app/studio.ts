@@ -1,49 +1,30 @@
 import type { AppMode } from "./mode.js";
 
-export type StudioHealthTone = "ready" | "warning" | "error" | "idle";
-
 export interface StudioNavItem {
   mode: AppMode;
   label: string;
-  shortLabel: string;
   description: string;
-}
-
-export interface StudioHealthSummary {
-  tone: StudioHealthTone;
-  label: string;
-  detail: string;
 }
 
 export const studioNavItems: StudioNavItem[] = [
   {
-    mode: "command",
-    label: "Command Center",
-    shortLabel: "Home",
-    description: "Overview, active agent, and primary actions",
+    mode: "agents",
+    label: "Agents",
+    description: "Every agent and draft, ready to call or resume",
   },
   {
     mode: "builder",
     label: "Builder",
-    shortLabel: "Build",
-    description: "Create or resume a guided agent build",
-  },
-  {
-    mode: "agents",
-    label: "Agents",
-    shortLabel: "Agents",
-    description: "Manage compiled agents and drafts",
+    description: "Create an agent step by step",
   },
   {
     mode: "rtc",
-    label: "RTC",
-    shortLabel: "RTC",
-    description: "Run a realtime voice test",
+    label: "Call",
+    description: "Talk to the loaded agent",
   },
   {
     mode: "environment",
-    label: "Environment",
-    shortLabel: "Env",
-    description: "Configure providers, database, infra, and auth",
+    label: "Setup",
+    description: "Keys, local tools and infrastructure",
   },
 ];
