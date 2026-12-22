@@ -2,8 +2,6 @@
 
 ## feat: studio du starter repense autour de quatre ecrans
 
-## fix: approuver exactement ce qui sera execute
-
 Status: implemented
 Date: 2026-12-22
 
@@ -29,6 +27,11 @@ informations sur plusieurs ecrans et n'etait pas utilisable sur telephone.
 - Starter: `pnpm demo`, studio complet sans serveur ni cle.
 - Tests: navigation, modele de l'ecran d'appel et de la page Setup; le parcours
   navigateur suit les nouveaux ecrans.
+
+## fix: approuver exactement ce qui sera execute
+
+Status: implemented
+Date: 2026-12-22
 
 ### Journal
 
