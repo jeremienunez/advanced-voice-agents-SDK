@@ -64,6 +64,9 @@ export class OpenAIRealtimeTransport
       currentResponseId: null,
       currentItemId: null,
       lastAudioEndMs: null,
+      isResponding: false,
+      isResponseQueued: false,
+      createQueuedResponse: () => this.sendEvent("response.create", {}),
       audioBuffer: this.audioBuffer,
       functionCallArgs: this.functionCallArgs,
       handlers: this.handlers,
@@ -102,6 +105,8 @@ export class OpenAIRealtimeTransport
     this.eventState.currentResponseId = null;
     this.eventState.currentItemId = null;
     this.eventState.lastAudioEndMs = null;
+    this.eventState.isResponding = false;
+    this.eventState.isResponseQueued = false;
     if (this.ws) {
       this.ws.close();
       this.ws = null;
@@ -179,12 +184,8 @@ export class OpenAIRealtimeTransport
     this.ws.send(JSON.stringify(message.payload));
   }
 
-  on(): this {
-    return this;
-  }
-  off(): this {
-    return this;
-  }
+  on(): this { return this; }
+  off(): this { return this; }
 
   async createResponse(options?: ResponseCreateOptions): Promise<void> {
     if (!this.ws || this._state !== "connected") {
@@ -229,7 +230,9 @@ export class OpenAIRealtimeTransport
     }
     this.logger.info("Submitting function result", { callId, triggerResponse });
     this.sendEvent("conversation.item.create", buildFunctionResultItem(callId, result));
-    if (triggerResponse) await this.createResponse();
+    if (!triggerResponse) return;
+    if (this.eventState.isResponding) this.eventState.isResponseQueued = true;
+    else await this.createResponse();
   }
 
   async updateSession(

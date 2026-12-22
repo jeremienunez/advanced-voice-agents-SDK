@@ -41,6 +41,8 @@
     "test:model-cannot-self-confirm-tool:bdd": "bun run scripts/tests/bdd/test-model-cannot-self-confirm-tool-bdd.ts",
     "test:pending-action-approval:bdd": "bun run scripts/tests/bdd/test-pending-action-approval-bdd.ts",
     "test:pending-action-expiry-quota:bdd": "bun run scripts/tests/bdd/test-pending-action-expiry-quota-bdd.ts",
+    "test:pending-action-durability:bdd": "bun run scripts/tests/bdd/test-pending-action-durability-bdd.ts",
+    "test:pending-action-decision-routes:bdd": "bun run scripts/tests/bdd/test-pending-action-decision-routes-bdd.ts",
     "test:tool-execution-policy-engine:bdd": "bun run scripts/tests/bdd/test-tool-execution-policy-engine-bdd.ts",
     "test:starter-production-mode:bdd": "bun run scripts/tests/bdd/test-starter-production-mode-rejects-dev-fallbacks-bdd.ts",
     "test:prompt-compiler-port:bdd": "bun run scripts/tests/bdd/test-prompt-compiler-port-bdd.ts",

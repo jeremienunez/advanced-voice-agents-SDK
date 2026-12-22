@@ -11,7 +11,6 @@ import type {
 import {
   createA2AMailboxTaskRouter,
   createInMemoryAgentMailbox,
-  createInMemoryPendingActionPort,
   ToolExecutionPolicyEngine,
   type IRealtimeProvider,
   type VoiceSessionTool,
@@ -36,6 +35,7 @@ import { createStarterSdk } from "./starter-sdk.js";
 import { assertLocalFileStateAllowed } from "./starter-mode.js";
 import { createStarterPromptCompiler } from "../runtime/prompt-compiler.js";
 import { createRuntimeMemoryStoreFromEnv } from "../runtime/memory-store.js";
+import { createPendingActionPortFromEnv } from "../runtime/pending-actions.js";
 import { createRuntimePendingActionApprovalService } from "../voice/pending-action-approval.js";
 import { toolsForRequest } from "../voice/toolset.js";
 import { createStarterMcpToolService } from "../mcp/tool-service.js";
@@ -87,7 +87,7 @@ export function createStarterServerApp(options: StarterServerAppOptions = {}) {
     createStarterLearningServiceFromEnv(Bun.env, { activeAgentAssignment });
   const runtimeKnowledge = options.runtimeKnowledge ??
     createRuntimeKnowledgeFromEnv({ secretResolver });
-  const pendingActions = options.pendingActions ?? createInMemoryPendingActionPort();
+  const pendingActions = options.pendingActions ?? createPendingActionPortFromEnv();
   const toolPolicyEngine = options.toolPolicyEngine ??
     new ToolExecutionPolicyEngine({ pendingActions });
   const voiceService = createStarterVoiceService({
@@ -118,6 +118,8 @@ export function createStarterServerApp(options: StarterServerAppOptions = {}) {
         builderService,
         runtimeKnowledge,
       }),
+    notifySession: (sessionId, resolution) =>
+      voiceService.resolveToolConfirmation(sessionId, resolution),
   });
   const a2aMailboxRouter = options.a2aMailboxRouter ??
     createA2AMailboxTaskRouter({ mailbox: createInMemoryAgentMailbox() });
@@ -163,6 +165,7 @@ function assertStarterServerDependencies(
     ["builderService", options.builderService],
     ["learningService", options.learningService],
     ["a2aMailboxRouter", options.a2aMailboxRouter],
+    ["pendingActions", options.pendingActions ?? hasDurablePendingActions()],
     ["runtimeMemoryStore", options.runtimeMemoryStore],
     ["tenantResolver", options.tenantResolver],
   ]
@@ -173,6 +176,10 @@ function assertStarterServerDependencies(
     `local file state and dev-only fallbacks are refused in production starter mode; ` +
       `pass app-owned adapters: ${missing.join(", ")}`,
   );
+}
+
+function hasDurablePendingActions(): boolean {
+  return Bun.env.AGENT_PENDING_ACTION_DRIVER?.trim() === "redis";
 }
 
 function pendingMetadataString(

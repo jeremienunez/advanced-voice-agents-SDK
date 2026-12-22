@@ -6,8 +6,8 @@ import {
   type JsonValue,
 } from "@voiceagentsdk/core/sdk";
 import type { BuilderRequestContext } from "../builder/types.js";
-import { corsHeadersFor } from "./cors.js";
 import { readBodyString } from "./draft-id.js";
+import { json } from "./json-response.js";
 import type { StarterRouteContext } from "./types.js";
 
 export function a2aAgentCardResponse(
@@ -157,20 +157,6 @@ export async function handleA2ARoute(
       });
   }
   return new Response("Not found", { status: 404 });
-}
-
-function json(
-  data: unknown,
-  app: StarterRouteContext,
-  request: Request,
-  init: ResponseInit = {},
-): Response {
-  const headers = new Headers(corsHeadersFor(app.env, request));
-  new Headers(init.headers).forEach((value, key) => headers.set(key, value));
-  return Response.json(data, {
-    ...init,
-    headers,
-  });
 }
 
 function readA2AMessage(body: unknown) {

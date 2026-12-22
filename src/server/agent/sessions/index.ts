@@ -46,9 +46,8 @@ export {
 } from "./pending-action-port.js";
 
 export {
-  assertPendingActionTransition,
   expirePendingAction,
-  isExecutionOutcome,
+  resolvePendingActionRecord,
 } from "./pending-action-transitions.js";
 
 export {

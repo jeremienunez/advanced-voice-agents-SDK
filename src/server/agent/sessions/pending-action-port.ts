@@ -5,10 +5,9 @@ import type {
   PendingActionResolveInput,
 } from "../../../sdk/types.js";
 import {
-  assertPendingActionTransition,
   expirePendingAction,
-  isExecutionOutcome,
   isPendingActionOpen,
+  resolvePendingActionRecord,
 } from "./pending-action-transitions.js";
 
 export interface InMemoryPendingActionPortOptions {
@@ -31,8 +30,7 @@ class InMemoryPendingActionPort implements PendingActionPort {
 
   create(input: PendingActionCreateInput): PendingActionRecord {
     const now = this.now();
-    this.expireOpenActions(now);
-    this.assertPendingQuota(input.sessionId);
+    this.assertPendingQuota(input.sessionId, now);
     const action: PendingActionRecord = {
       ...input,
       arguments: { ...input.arguments },
@@ -46,22 +44,14 @@ class InMemoryPendingActionPort implements PendingActionPort {
   }
 
   get(id: string): PendingActionRecord | null {
-    this.expireAction(id, this.now());
-    return this.actions.get(id) ?? null;
+    const action = this.actions.get(id);
+    return action ? expirePendingAction(action, this.now()) : null;
   }
 
   resolve(input: PendingActionResolveInput): PendingActionRecord {
-    const now = this.now();
-    if (!isExecutionOutcome(input.status)) this.expireAction(input.id, now);
-    const current = this.actions.get(input.id);
-    if (!current) throw new Error(`Unknown pending action "${input.id}"`);
-    assertPendingActionTransition(current, input.status);
-    const resolved: PendingActionRecord = {
-      ...current,
-      status: input.status,
-      reason: input.reason ?? current.reason,
-      resolvedAt: now.toISOString(),
-    };
+    const stored = this.actions.get(input.id);
+    if (!stored) throw new Error(`Unknown pending action "${input.id}"`);
+    const resolved = resolvePendingActionRecord(stored, input, this.now());
     this.actions.set(resolved.id, resolved);
     return resolved;
   }
@@ -70,26 +60,18 @@ class InMemoryPendingActionPort implements PendingActionPort {
     return this.options.now?.() ?? new Date();
   }
 
-  private assertPendingQuota(sessionId: string): void {
+  private assertPendingQuota(sessionId: string, now: Date): void {
     const limit = this.options.maxPendingActionsPerSession;
     if (!Number.isFinite(limit) || !limit || limit < 1) return;
     const open = Array.from(this.actions.values()).filter((action) =>
-      action.sessionId === sessionId && isPendingActionOpen(action.status)
+      action.sessionId === sessionId &&
+      isPendingActionOpen(expirePendingAction(action, now).status)
     ).length;
     if (open >= limit) {
       throw new Error(
         `Pending action session "${sessionId}" exceeded maxPendingActionsPerSession ${limit}`,
       );
     }
-  }
-
-  private expireOpenActions(now: Date): void {
-    for (const id of this.actions.keys()) this.expireAction(id, now);
-  }
-
-  private expireAction(id: string, now: Date): void {
-    const action = this.actions.get(id);
-    if (action) this.actions.set(id, expirePendingAction(action, now));
   }
 }
 

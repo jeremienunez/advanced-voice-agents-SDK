@@ -60,11 +60,11 @@ export type {
 } from "./agent/handlers/index.js";
 
 export {
-  addPendingToolCall, allowsInput, allowsOutput, assertPendingActionTransition, AudioPipeline,
+  addPendingToolCall, allowsInput, allowsOutput, AudioPipeline,
   clearAllPendingToolCalls, clearInterrupted, createAudioPipeline, createInMemoryPendingActionPort,
   createInterruptController, createRealtimeVoiceSession, createSessionContext, createSessionSummary,
   createStateMachine, expirePendingAction, getValidNextStates, incrementMessageCount, InterruptController,
-  isExecutionOutcome, isTerminal, isValidTransition, RealtimeVoiceSession, SessionStateMachine,
+  isTerminal, isValidTransition, RealtimeVoiceSession, resolvePendingActionRecord, SessionStateMachine,
   setInterrupted, STATE_METADATA, STATE_TRANSITIONS, ToolExecutionPolicyEngine,
   updateActivity, updateState,
 } from "./agent/sessions/index.js";
