@@ -1,5 +1,6 @@
 import type { BrowserVoiceSessionSnapshot } from "@voiceagentsdk/core/client/browser";
 import { Icon } from "../../../components/ui/Icon.js";
+import { readsDocuments } from "../../../domain/runtime/call-connections.js";
 import { toolStatusLabel } from "../../../domain/runtime/conversation.js";
 
 export function ToolCallItem({
@@ -7,11 +8,12 @@ export function ToolCallItem({
 }: {
   tool: BrowserVoiceSessionSnapshot["toolCalls"][number];
 }) {
+  const source = readsDocuments(tool.name) ? "documents" : "tools";
   return (
-    <li className={`toolCall ${tool.status}`}>
+    <li className={`toolCall ${source} ${tool.status}`}>
       <details>
         <summary>
-          <Icon name="tool" size={16} />
+          <Icon name={source === "documents" ? "search" : "tool"} size={16} />
           <span>{tool.name.replaceAll("_", " ")}</span>
           <small>{toolStatusLabel(tool.status)}</small>
         </summary>

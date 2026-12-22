@@ -11,37 +11,8 @@
   gap: 20px;
   min-width: 0;
   overflow-y: auto;
-  padding: 32px clamp(16px, 3vw, 40px) 48px;
-}
-
-.selectionCord {
-  position: absolute;
-  inset: 0;
-  /* over the hologram canvas and the panel */
-  z-index: 5;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.selectionCord path {
-  fill: none;
-  stroke-linecap: round;
-}
-
-.selectionShadow {
-  stroke: var(--enamel-deep);
-  stroke-opacity: 0.2;
-  stroke-width: 11;
-  transform: translate(3px, 8px);
-}
-
-.selectionLine {
-  stroke: var(--cord-voice);
-  stroke-dasharray: 1;
-  stroke-width: 8;
-  animation: plugIn 460ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  --library-gutter: clamp(16px, 3vw, 40px);
+  padding: 32px var(--library-gutter) 48px;
 }
 
 .libraryTools {
@@ -85,10 +56,10 @@
 
 .agentRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 44px;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 3px 18px;
   width: 100%;
-  padding: 16px 6px 16px 12px;
+  padding: 16px 16px 16px 12px;
   border: 0;
   border-top: 1px solid var(--studio-line);
   background: transparent;
@@ -104,8 +75,17 @@
   background: var(--studio-sunken);
 }
 
+/* the selected agent takes the colour of its sheet and reaches it */
 .agentRow[aria-pressed="true"] {
-  background: var(--studio-action-soft);
+  width: calc(100% + var(--library-gutter));
+  padding-right: calc(16px + var(--library-gutter));
+  border-color: transparent;
+  background: var(--panel);
+  color: var(--on-panel);
+}
+
+.agentRow[aria-pressed="true"] :is(strong, em, .statusTag, .agentRowMeta) {
+  color: inherit;
 }
 
 .agentRow .statusTag {
@@ -114,21 +94,6 @@
 
 .agentRow .statusTag::before {
   content: none;
-}
-
-.rowJack {
-  grid-row: 1 / 4;
-  grid-column: 3;
-  align-self: center;
-  width: 40px;
-  height: 40px;
-  border: 5px solid var(--enamel-deep);
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--enamel-deep) 0 8px, var(--brass-light) 8.5px 11px, var(--brass) 11.5px);
-}
-
-.agentRow[aria-pressed="true"] .rowJack {
-  background: radial-gradient(circle, var(--cord-voice) 0 8px, var(--brass-light) 8.5px 11px, var(--brass) 11.5px);
 }
 
 .agentRowName {
@@ -142,8 +107,8 @@
   overflow: hidden;
   color: var(--studio-ink);
   font-family: var(--font-display);
-  font-size: 30px;
-  font-weight: 800;
+  font-size: calc(30px * var(--display-scale));
+  font-weight: var(--display-weight);
   line-height: 1.05;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -185,13 +150,14 @@
     overflow: visible;
   }
 
+  .agentRow[aria-pressed="true"] {
+    width: 100%;
+    padding-right: 16px;
+  }
+
   /* the selected agent stays on top: its actions are what you came for */
   .agentSheet {
     order: -1;
-  }
-
-  .selectionCord {
-    display: none;
   }
 }
 

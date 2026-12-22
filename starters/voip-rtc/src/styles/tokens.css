@@ -1,56 +1,71 @@
-/* The Paris telephone exchange: enamelled blue panels, white lettering, brass
-   jacks and one colour per cord. The --studio-*-rgb triplets are also read
-   by the WebGL scene. */
+/* A picture house: dark red velvet, title-card lettering, and one colour per
+   track. The --studio-*-rgb triplets are also read by the WebGL scene. */
 :root {
-  --font-sans: "Sofia Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Sofia Sans Extra Condensed", "Arial Narrow", var(--font-sans);
+  --font-sans: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Gloock", Georgia, serif;
   --font-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* one place to refit every title when the display face changes */
+  --display-scale: 0.8;
+  --display-weight: 400;
+  --display-leading: 1.04;
 
   --text-xs: 13px;
   --text-sm: 14px;
   --text-md: 15.5px;
   --text-lg: 18px;
   --text-xl: 24px;
-  --text-2xl: 46px;
+  --text-2xl: calc(46px * var(--display-scale));
 
   /* the panel, the same in both themes */
-  --enamel: #1d3fb0;
-  --enamel-deep: #0b1550;
-  --on-enamel: #ffffff;
-  --on-enamel-muted: #cad5ff;
-  --brass: #d9a531;
-  --brass-light: #f7dc8b;
-  --cord-you: #ffffff;
-  --cord-voice: #ff5a36;
-  --cord-documents: #ffd23e;
-  --cord-tools: #8fe3d0;
-  --cord-memory: #ff9ecb;
+  --panel: #5a0f22;
+  --panel-deep: #25040c;
+  --on-panel: #fff3ec;
+  --on-panel-muted: #f0c3bd;
+  --panel-note: #f5b83d;
+  --panel-hover: #6d1a2f;
+  --panel-line: #853a4a;
+  --on-deep: #fff3ec;
+  --on-deep-muted: #e3b0ad;
+  --panel-deep-hover: #3d0915;
+  --slip: #fff3ec;
+  --slip-ink: #25040c;
+  --slip-text: #4c1a24;
+  --track-you: #fff3ec;
+  --track-voice: #ff6a3d;
+  --track-documents: #f5b83d;
+  --track-tools: #9fc9f5;
+  --track-memory: #f79bb8;
+  --track-failed: #ffc2ad;
+  --on-track: #25040c;
+  --on-live: #25040c;
+  --live-hover: #ff8661;
 
   --studio-bg: #ffffff;
   --studio-surface: #ffffff;
-  --studio-sunken: #f2f4fd;
-  --studio-hover: #e4e9fb;
-  --studio-line: #d5dbf1;
-  --studio-line-strong: #a3aedb;
+  --studio-sunken: #fbf3f3;
+  --studio-hover: #f6e6e6;
+  --studio-line: #ecd8d9;
+  --studio-line-strong: #c79da2;
 
-  --studio-ink: #0b1550;
-  --studio-text: #2b3468;
-  --studio-muted: #59628f;
+  --studio-ink: #25040c;
+  --studio-text: #4c1a24;
+  --studio-muted: #7f4f58;
 
-  --studio-action: #1d3fb0;
-  --studio-action-hover: #15318d;
-  --studio-action-soft: #e4e9fb;
+  --studio-action: #7a1730;
+  --studio-action-hover: #5a0f22;
+  --studio-action-soft: #f6e1e2;
   --studio-on-action: #ffffff;
-  --studio-action-rgb: 29, 63, 176;
+  --studio-action-rgb: 122, 23, 48;
 
-  --studio-live: #ff5a36;
+  --studio-live: #ff6a3d;
 
-  --studio-success: #0f7350;
-  --studio-success-soft: #dcf5ee;
-  --studio-success-rgb: 15, 115, 80;
+  --studio-success: #1d6b4c;
+  --studio-success-soft: #dff2e8;
+  --studio-success-rgb: 29, 107, 76;
 
   --studio-warning: #7d5300;
-  --studio-warning-soft: #fff1c2;
+  --studio-warning-soft: #fdeecb;
 
   --studio-danger: #b52a0c;
   --studio-danger-soft: #ffe5dd;
@@ -59,40 +74,40 @@
   --radius-sm: 3px;
   --radius: 4px;
   --radius-lg: 6px;
-  --shadow-pop: 0 14px 40px rgba(11, 21, 80, 0.32);
+  --shadow-pop: 0 14px 40px rgba(37, 4, 12, 0.32);
   --ease: 160ms cubic-bezier(0.2, 0.7, 0.3, 1);
   color-scheme: light;
 }
 
 .studio-dark {
-  --enamel: #1a3799;
+  --panel: #4d0c1c;
 
-  --studio-bg: #080d2b;
-  --studio-surface: #111a47;
-  --studio-sunken: #0e1538;
-  --studio-hover: #1c2760;
-  --studio-line: #243070;
-  --studio-line-strong: #4a58a6;
+  --studio-bg: #16050a;
+  --studio-surface: #260b13;
+  --studio-sunken: #1f080f;
+  --studio-hover: #38131d;
+  --studio-line: #43202a;
+  --studio-line-strong: #7d4854;
 
-  --studio-ink: #ffffff;
-  --studio-text: #d5dcfb;
-  --studio-muted: #a0abdf;
+  --studio-ink: #fff3ec;
+  --studio-text: #f0d8d6;
+  --studio-muted: #cf9fa2;
 
-  --studio-action: #a9baff;
-  --studio-action-hover: #c6d1ff;
-  --studio-action-soft: #1f2c70;
-  --studio-on-action: #0b1550;
-  --studio-action-rgb: 169, 186, 255;
+  --studio-action: #ffab8f;
+  --studio-action-hover: #ffc4b0;
+  --studio-action-soft: #4a1a26;
+  --studio-on-action: #25040c;
+  --studio-action-rgb: 255, 171, 143;
 
-  --studio-success: #8fe3d0;
-  --studio-success-soft: #123c44;
-  --studio-success-rgb: 143, 227, 208;
+  --studio-success: #8fdcb8;
+  --studio-success-soft: #14382b;
+  --studio-success-rgb: 143, 220, 184;
 
-  --studio-warning: #ffd23e;
-  --studio-warning-soft: #3b3318;
+  --studio-warning: #f5b83d;
+  --studio-warning-soft: #3f2a10;
 
   --studio-danger: #ff9a80;
-  --studio-danger-soft: #45202a;
+  --studio-danger-soft: #4c1a18;
   --studio-danger-rgb: 255, 154, 128;
 
   --shadow-pop: 0 16px 48px rgba(0, 0, 0, 0.6);

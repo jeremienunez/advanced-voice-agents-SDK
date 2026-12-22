@@ -13,19 +13,19 @@
 
 .btn.onStage {
   border-color: transparent;
-  background: var(--enamel-deep);
-  color: #ffffff;
+  background: var(--panel-deep);
+  color: var(--on-deep);
 }
 
 .btn.onStage:hover:not(:disabled) {
-  background: #142070;
+  background: var(--panel-deep-hover);
 }
 
 .btn.onStage[aria-pressed="true"],
 .btn.startCall {
   border-color: transparent;
-  background: #ffffff;
-  color: var(--enamel);
+  background: var(--on-panel);
+  color: var(--panel);
 }
 
 .btn.startCall {
@@ -33,27 +33,27 @@
 }
 
 .btn.startCall:hover:not(:disabled) {
-  background: var(--cord-documents);
-  color: var(--enamel-deep);
+  background: var(--track-documents);
+  color: var(--panel-deep);
 }
 
 .btn.startCall:disabled {
-  background: var(--enamel-deep);
-  color: var(--on-enamel-muted);
+  background: var(--panel-deep);
+  color: var(--on-deep-muted);
 }
 
 .btn.endCall {
   border-color: transparent;
-  background: var(--cord-voice);
-  color: #2a0c03;
+  background: var(--track-voice);
+  color: var(--on-live);
 }
 
 .btn.endCall:hover {
-  background: #ff7a5b;
+  background: var(--live-hover);
 }
 
 .callStage :focus-visible {
-  outline-color: #ffffff;
+  outline-color: var(--on-panel);
 }
 
 .callTimer {
@@ -75,7 +75,7 @@
   width: 5px;
   height: 100%;
   border-radius: 3px;
-  background: var(--cord-voice);
+  background: var(--track-voice);
   transition: transform 90ms linear;
 }
 

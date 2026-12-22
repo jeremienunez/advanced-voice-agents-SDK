@@ -1,0 +1,77 @@
+.connectionList {
+  border-bottom: 1px solid var(--panel-line);
+}
+
+.connection {
+  --track: var(--track-you);
+  display: grid;
+  grid-template-columns: 26px minmax(0, 0.8fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0 14px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--panel-line);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.connection.voice { --track: var(--track-voice); }
+.connection.documents { --track: var(--track-documents); }
+.connection.tools { --track: var(--track-tools); }
+.connection.memory { --track: var(--track-memory); }
+
+/* the end of a track: a full block once connected */
+.connection i {
+  height: 14px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(var(--track), var(--track)) no-repeat 0 / 100% 100%;
+  transition: background-size 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.connection.open i,
+.connection.waiting i {
+  background-size: 5px 100%;
+}
+
+.connection.open i {
+  opacity: 0.45;
+}
+
+.connection strong {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.connection small {
+  overflow: hidden;
+  color: var(--on-panel-muted);
+  font-size: var(--text-md);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.connection.waiting small {
+  color: var(--panel-note);
+}
+
+button.connection:hover:not(:disabled) {
+  background: var(--panel-hover);
+}
+
+button.connection[aria-current="step"] {
+  background: var(--panel-deep);
+  color: var(--on-deep);
+}
+
+button.connection:disabled {
+  opacity: 0.62;
+}
+
+button.connection:focus-visible {
+  outline-color: var(--on-panel);
+  outline-offset: -2px;
+}

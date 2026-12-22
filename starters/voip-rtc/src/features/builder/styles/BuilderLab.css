@@ -8,11 +8,11 @@
    round window under the shared hologram canvas */
 .builderBoard {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
   min-height: 0;
   padding: 26px 0 30px;
-  background: var(--enamel);
-  color: var(--on-enamel);
+  background: var(--panel);
+  color: var(--on-panel);
 }
 
 .builderBoard > header {
@@ -20,47 +20,51 @@
 }
 
 .builderBoard h2 {
-  max-width: 6em;
   color: inherit;
-  font-size: clamp(44px, 5vw, 76px);
-  line-height: 0.86;
+  font-size: calc(clamp(40px, 4vw, 66px) * var(--display-scale));
+  line-height: var(--display-leading);
 }
 
 .builderBoard header p {
   margin-top: 10px;
-  color: var(--cord-documents);
+  color: var(--panel-note);
   font-size: var(--text-lg);
 }
 
-.builderBoardLines {
+.builderWindow {
   min-height: 0;
-  margin-top: 6px;
+  padding: 14px 20px 20px;
+}
+
+.builderBoard .connectionList {
+  margin-inline: clamp(16px, 2.6vw, 34px);
 }
 
 .reviewStep {
-  justify-self: center;
+  justify-self: stretch;
+  margin-inline: clamp(16px, 2.6vw, 34px);
   min-height: 48px;
   margin-top: 18px;
   padding-inline: 26px;
   border-color: transparent;
-  background: var(--enamel-deep);
-  color: #ffffff;
+  background: var(--panel-deep);
+  color: var(--on-deep);
 }
 
 .reviewStep:not(.ready, [aria-current="step"]):hover:not(:disabled) {
-  background: #142070;
+  background: var(--panel-deep-hover);
 }
 
 .reviewStep:disabled {
-  background: var(--enamel-deep);
-  color: var(--on-enamel-muted);
+  background: var(--panel-deep);
+  color: var(--on-deep-muted);
 }
 
 .reviewStep.ready,
 .reviewStep[aria-current="step"],
 .reviewStep.ready:hover:not(:disabled) {
-  background: #ffffff;
-  color: var(--enamel);
+  background: var(--on-panel);
+  color: var(--panel);
 }
 
 .builderMain {
@@ -92,13 +96,13 @@
   }
 
   .builderBoard {
-    height: 440px;
+    height: 560px;
     padding: 16px 0 14px;
   }
 
   .builderBoard h2 {
     max-width: none;
-    font-size: 36px;
+    font-size: calc(36px * var(--display-scale));
   }
 
   .builderBoard header p {
@@ -106,7 +110,7 @@
   }
 
   .reviewStep {
-    margin-top: 6px;
+    margin-top: 12px;
   }
 
   .builderMain {

@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { HologramBust } from "../../components/hologram/HologramBust.js";
-import { Switchboard } from "../../components/switchboard/Switchboard.js";
+import { AgentWindow } from "../../components/connections/AgentWindow.js";
+import { ConnectionList } from "../../components/connections/ConnectionList.js";
 import { Button } from "../../components/ui/Button.js";
 import { Disclosure } from "../../components/ui/Disclosure.js";
 import { Facts, type Fact } from "../../components/ui/Facts.js";
 import type { AgentBankItem } from "../../domain/builder/types.js";
 import { formatDateTime } from "../../domain/shared/formatters.js";
 import { knowledgeLabel, readinessLabel } from "./agent-bank-view-model.js";
-import { agentLines } from "./agent-lines.js";
+import { agentConnections } from "./agent-connections.js";
 
 export function AgentSheet({
   agent,
@@ -33,10 +34,10 @@ export function AgentSheet({
         <h2>{agent.publicAgentName}</h2>
         <p>{readinessLabel(agent)}</p>
       </header>
-      <div className="agentSheetBoard">
-        <Switchboard label="What this agent is connected to" lines={agentLines(agent)}>
+      <div className="agentSheetWindow">
+        <AgentWindow>
           <HologramBust presence={presenceOf(agent)} seed={4005} />
-        </Switchboard>
+        </AgentWindow>
       </div>
 
       <div className="agentSheetActions">
@@ -61,6 +62,7 @@ export function AgentSheet({
         ) : null}
       </div>
 
+      <ConnectionList connections={agentConnections(agent)} label="What this agent is connected to" />
       <p className="agentSheetIntent">{agent.intent || "No purpose recorded."}</p>
       <Disclosure open={detailsOpen} title="Details">
         <Facts items={factsOf(agent)} />

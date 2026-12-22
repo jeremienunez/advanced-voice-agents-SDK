@@ -1,31 +1,34 @@
 # Changelog
 
-## feat: direction visuelle "Le Central" pour le studio
+## feat: habillage "Cinema" et pistes d'activite pour le studio
 
 Status: implemented
 Date: 2026-12-22
 
 ### Intent
 
-Montrer ce que le SDK a de particulier: un agent se branche a une voix, des
-documents, des outils et une memoire. La reference est le central telephonique
-de Paris: panneaux emailles bleus, fiches en laiton, un cordon par couleur.
+Laisser l'agent seul dans son cadre et montrer ce qu'il utilise sans rien
+accrocher autour de lui. La reference est la table de montage: une piste par
+connexion, le present au bord droit.
 
 ### Changement de comportement
 
-- Ecran d'appel: un cordon par connexion. Il s'anime quand l'agent parle,
-  cherche dans ses documents ou lance un outil, et sonne quand une action attend
-  une decision.
-- Builder: les etapes sont des prises. Une etape terminee branche son cordon et
-  l'hologramme se rassemble. Le controle et le prompt passent sous la feuille de
-  travail.
-- Agents: un cordon relie la ligne choisie au panneau de l'agent.
+- Ecran d'appel: cinq pistes sous l'hologramme (appelant, voix, documents,
+  outils, memoire). Chaque activite laisse un bloc, et une attente de decision
+  est hachuree. Les pistes du dernier appel restent visibles jusqu'au suivant.
+- Conversation: une recherche documentaire prend la couleur des documents.
+- Builder et Agents: les connexions sont une liste. Une ligne se remplit quand
+  l'etape est reglee et ouvre cette etape.
+- Agents: la ligne choisie prend la couleur de son panneau et le rejoint.
 
 ### Journal
 
-- Starter: `components/switchboard/`, geometrie pure et testee; etats des lignes
-  dans `domain/runtime/call-lines.ts` et `domain/builder/wiring.ts`.
-- Starter: tokens `--enamel`, `--brass`, `--cord-*`; polices Sofia Sans.
+- Starter: `components/connections/`; historique pur et teste dans
+  `domain/runtime/track-history.ts`; etats dans
+  `domain/runtime/call-connections.ts` et `domain/builder/step-connections.ts`.
+- Starter: tokens `--panel*`, `--track-*` et `--display-*`: un habillage se
+  change dans `styles/tokens.css` seul. Polices Gloock et Figtree.
+- Tests: `test:connections:bdd`.
 
 ## feat: studio du starter repense autour de quatre ecrans
 

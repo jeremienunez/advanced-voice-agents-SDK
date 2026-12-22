@@ -82,7 +82,7 @@ export const qualityMatrix: Record<QualityGroup, string[]> = {
     "test:studio-navigation:bdd",
     "test:call-screen-model:bdd",
     "test:setup-page-model:bdd",
-    "test:switchboard:bdd",
+    "test:connections:bdd",
     "test:prompt-policy:bdd",
     "test:learning-preserves-server-policy:bdd",
     "test:model-cannot-self-confirm-tool:bdd",

@@ -12,13 +12,13 @@
   gap: 18px;
   min-width: 0;
   padding: 20px 14px 14px;
-  border-right: 2px solid #ffffff;
-  background: var(--enamel);
-  color: var(--on-enamel);
+  border-right: 2px solid var(--on-panel);
+  background: var(--panel);
+  color: var(--on-panel);
 }
 
 .studioRail :focus-visible {
-  outline-color: #ffffff;
+  outline-color: var(--on-panel);
 }
 
 .studioBrand {
@@ -27,9 +27,9 @@
   gap: 11px;
   padding: 0 6px;
   font-family: var(--font-display);
-  font-size: 27px;
-  font-weight: 800;
-  line-height: 0.86;
+  font-size: calc(27px * var(--display-scale));
+  font-weight: var(--display-weight);
+  line-height: var(--display-leading);
 }
 
 /* four bars: the level of a voice */
@@ -44,21 +44,21 @@
   width: 5px;
   height: 45%;
   border-radius: 3px;
-  background: var(--cord-voice);
+  background: var(--track-voice);
 }
 
 .studioMark i:nth-child(2) {
   height: 100%;
-  background: var(--cord-documents);
+  background: var(--track-documents);
 }
 
 .studioMark i:nth-child(3) {
   height: 70%;
-  background: var(--cord-tools);
+  background: var(--track-tools);
 }
 
 .studioMark i:nth-child(4) {
-  background: var(--cord-memory);
+  background: var(--track-memory);
 }
 
 .studioSearch {
@@ -69,13 +69,13 @@
   padding: 0 8px 0 10px;
   border: 0;
   border-radius: var(--radius-sm);
-  background: var(--enamel-deep);
-  color: var(--on-enamel-muted);
+  background: var(--panel-deep);
+  color: var(--on-deep-muted);
   text-align: left;
 }
 
 .studioSearch:hover {
-  color: var(--on-enamel);
+  color: var(--on-panel);
 }
 
 .studioSearch span {
@@ -109,12 +109,12 @@
 }
 
 .studioNav button:hover {
-  background: rgba(11, 21, 80, 0.42);
+  background: color-mix(in srgb, var(--panel-deep) 42%, transparent);
 }
 
 .studioNav button[aria-current="page"] {
-  background: #ffffff;
-  color: var(--enamel);
+  background: var(--on-panel);
+  color: var(--panel);
 }
 
 .studioLive {
@@ -122,7 +122,7 @@
   padding: 1px 8px;
   border-radius: 20px;
   background: var(--studio-live);
-  color: #2a0c03;
+  color: var(--on-live);
   font-weight: 700;
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
@@ -137,17 +137,17 @@
 }
 
 .studioRailFoot .segmented {
-  background: var(--enamel-deep);
+  background: var(--panel-deep);
 }
 
 .studioRailFoot .segmented button {
   padding: 0 9px;
-  color: var(--on-enamel-muted);
+  color: var(--on-deep-muted);
 }
 
 .studioRailFoot .segmented button[aria-pressed="true"] {
-  background: #ffffff;
-  color: var(--enamel);
+  background: var(--on-deep);
+  color: var(--panel-deep);
 }
 
 .studioRailFoot .btn.ghost,
@@ -193,9 +193,9 @@
     grid-row: 3;
     justify-content: space-around;
     padding: 6px 60px calc(6px + env(safe-area-inset-bottom, 0px)) 8px;
-    border-top: 2px solid #ffffff;
-    background: var(--enamel);
-    color: var(--on-enamel);
+    border-top: 2px solid var(--on-panel);
+    background: var(--panel);
+    color: var(--on-panel);
   }
 
   .studioNav button {

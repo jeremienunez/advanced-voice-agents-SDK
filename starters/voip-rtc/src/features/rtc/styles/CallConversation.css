@@ -7,7 +7,7 @@
 }
 
 .callPanel :focus-visible {
-  outline-color: #ffffff;
+  outline-color: var(--on-panel);
 }
 
 .callPanelTabs {
@@ -15,16 +15,16 @@
 }
 
 .callPanelTabs .segmented {
-  background: var(--enamel-deep);
+  background: var(--panel-deep);
 }
 
 .callPanelTabs .segmented button {
-  color: var(--on-enamel-muted);
+  color: var(--on-deep-muted);
 }
 
 .callPanelTabs .segmented button[aria-pressed="true"] {
-  background: #ffffff;
-  color: var(--enamel);
+  background: var(--on-deep);
+  color: var(--panel-deep);
 }
 
 .conversation,
@@ -33,7 +33,7 @@
   min-height: 0;
   padding: 10px 14px 20px;
   overflow-y: auto;
-  scrollbar-color: #ffffff66 transparent;
+  scrollbar-color: color-mix(in srgb, currentColor 40%, transparent) transparent;
 }
 
 .conversation:focus-visible,
@@ -51,7 +51,7 @@
   flex: 1;
   place-items: center;
   padding: 24px;
-  color: var(--on-enamel-muted);
+  color: var(--on-panel-muted);
   text-align: center;
 }
 
@@ -62,7 +62,7 @@
 .turn strong {
   display: block;
   margin: 12px 0 4px;
-  color: var(--on-enamel-muted);
+  color: var(--on-panel-muted);
   font-size: var(--text-sm);
   font-weight: 600;
 }
@@ -74,15 +74,15 @@
 .turn p {
   padding: 9px 13px;
   border-radius: var(--radius-sm);
-  background: #ffffff;
-  color: #0b1550;
+  background: var(--slip);
+  color: var(--slip-ink);
   font-size: 16px;
   line-height: 1.38;
 }
 
 .turn.user p {
-  background: var(--enamel-deep);
-  color: #ffffff;
+  background: var(--panel-deep);
+  color: var(--on-deep);
 }
 
 .turn.partial p {
@@ -100,8 +100,8 @@
   min-height: 42px;
   padding: 0 13px;
   border-radius: var(--radius-sm);
-  background: var(--cord-tools);
-  color: #0b1550;
+  background: var(--track-tools);
+  color: var(--on-track);
   font-weight: 600;
   cursor: pointer;
   list-style: none;
@@ -121,12 +121,19 @@
   font-weight: 500;
 }
 
+.toolCall.documents summary {
+  background: var(--track-documents);
+}
+
 .toolCall.awaiting_confirmation summary {
-  background: var(--cord-documents);
+  outline: 2px solid var(--panel-note);
+  outline-offset: -2px;
+  background: transparent;
+  color: var(--panel-note);
 }
 
 .toolCall.failed summary {
-  background: #ffc9bb;
+  background: var(--track-failed);
 }
 
 .toolCall pre {
@@ -134,7 +141,7 @@
   padding: 10px 13px;
   overflow-x: auto;
   border-radius: var(--radius-sm);
-  background: var(--enamel-deep);
+  background: var(--panel-deep);
 }
 
 .callRecap {
@@ -143,12 +150,12 @@
   margin: 10px 14px;
   padding: 18px;
   border-radius: var(--radius);
-  background: #ffffff;
-  color: #2b3468;
+  background: var(--slip);
+  color: var(--slip-text);
 }
 
 .callRecap h2 {
-  color: #0b1550;
+  color: var(--slip-ink);
 }
 
 .callRecap dl {
@@ -161,19 +168,19 @@
 }
 
 .callRecap dd {
-  color: #0b1550;
+  color: var(--slip-ink);
   font-family: var(--font-display);
-  font-size: 32px;
+  font-size: calc(32px * var(--display-scale));
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
+  font-weight: var(--display-weight);
   line-height: 1.1;
 }
 
 .learning {
   padding: 11px 14px;
   border-radius: var(--radius-sm);
-  background: var(--cord-memory);
-  color: #0b1550;
+  background: var(--track-memory);
+  color: var(--on-track);
 }
 
 .learning strong {
@@ -187,7 +194,7 @@
 
 .technicalLog .facts > div,
 .technicalLog li {
-  border-color: #ffffff40;
+  border-color: color-mix(in srgb, currentColor 25%, transparent);
 }
 
 .technicalLog .facts dt,
@@ -201,7 +208,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0 12px;
   padding: 9px 0;
-  border-top: 1px solid #ffffff40;
+  border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
 }
 
 .technicalLog li time {
@@ -211,14 +218,14 @@
 .technicalLog li span {
   grid-column: 1 / -1;
   overflow: hidden;
-  color: var(--on-enamel-muted);
+  color: var(--on-panel-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 @media (max-width: 1000px) {
   .callPanel {
-    border-top: 2px solid #ffffff;
+    border-top: 2px solid var(--on-panel);
   }
 
   .callPanelTabs {

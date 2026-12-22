@@ -5,46 +5,41 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(300px, 27vw, 400px);
   height: 100%;
-  background: var(--enamel);
-  color: var(--on-enamel);
+  background: var(--panel);
+  color: var(--on-panel);
 }
 
 .callStage {
   position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  /* room for the call bar, which opens upwards over the stage */
+  padding-bottom: 96px;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
 }
 
 .callHeader {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 5;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
   padding: 26px clamp(16px, 2.6vw, 34px) 0;
-  pointer-events: none;
-}
-
-.callHeader .btn {
-  pointer-events: auto;
 }
 
 .callHeader h1 {
-  max-width: 5.2em;
   color: inherit;
-  font-size: clamp(44px, 4.6vw, 80px);
-  line-height: 0.86;
+  font-size: calc(clamp(40px, 4vw, 66px) * var(--display-scale));
+  line-height: var(--display-leading);
 }
 
 .callState {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  margin-top: 12px;
-  color: var(--cord-documents);
+  margin-top: 8px;
+  color: var(--panel-note);
   font-size: var(--text-lg);
 }
 
@@ -63,9 +58,9 @@
   background: currentColor;
 }
 
-.callBoard {
-  position: absolute;
-  inset: 20px 0 104px;
+.callWindow {
+  min-height: 0;
+  padding: 8px 20px 18px;
 }
 
 .voiceStage,
@@ -124,15 +119,19 @@
 
   .callHeader h1 {
     max-width: none;
-    font-size: 36px;
+    font-size: calc(36px * var(--display-scale));
   }
 
   .callState {
     margin-top: 4px;
   }
 
-  .callBoard {
-    inset: 82px 0 70px;
+  .callStage {
+    padding-bottom: 74px;
+  }
+
+  .callWindow {
+    padding: 6px 16px 10px;
   }
 
   .callDock {

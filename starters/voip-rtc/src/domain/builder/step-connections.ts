@@ -1,29 +1,29 @@
-import type { BoardLine, CordColor } from "../shared/board-line.js";
+import type { Connection, TrackColor } from "../shared/connection.js";
 import { builderSteps, type StepOutcome } from "./steps.js";
 
-/** Every step but the review connects one line, in board order. */
-const WIRING: Array<{ step: number; cord: CordColor }> = [
-  { step: 0, cord: "you" },
-  { step: 2, cord: "documents" },
-  { step: 4, cord: "tools" },
-  { step: 3, cord: "memory" },
-  { step: 1, cord: "voice" },
+/** Every step but the review connects something, in the order it is built. */
+const STEPS: Array<{ step: number; track: TrackColor }> = [
+  { step: 0, track: "you" },
+  { step: 1, track: "voice" },
+  { step: 2, track: "documents" },
+  { step: 3, track: "memory" },
+  { step: 4, track: "tools" },
 ];
 
 export const REVIEW_STEP = 5;
 
-export function builderLines(
+export function stepConnections(
   outcomes: ReadonlyArray<StepOutcome | null>,
   current: number,
   unlocked: number,
-): BoardLine[] {
-  return WIRING.map(({ cord, step }) => {
+): Connection[] {
+  return STEPS.map(({ track, step }) => {
     const outcome = outcomes[step];
     return {
       id: String(step),
       label: builderSteps[step].title,
       detail: outcome?.label ?? "Not connected",
-      cord,
+      track,
       state: outcome?.done ? "plugged" : outcome ? "waiting" : "open",
       current: step === current,
       disabled: step > unlocked,

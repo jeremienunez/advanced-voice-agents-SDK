@@ -1,11 +1,12 @@
 import { HologramBust } from "../../../components/hologram/HologramBust.js";
-import { Switchboard } from "../../../components/switchboard/Switchboard.js";
+import { AgentWindow } from "../../../components/connections/AgentWindow.js";
+import { ConnectionList } from "../../../components/connections/ConnectionList.js";
 import { Button } from "../../../components/ui/Button.js";
 import type { StepOutcome } from "../../../domain/builder/steps.js";
-import { builderLines, REVIEW_STEP } from "../../../domain/builder/wiring.js";
+import { stepConnections, REVIEW_STEP } from "../../../domain/builder/step-connections.js";
 
-/** The build as wiring: each finished step plugs one cord into the agent,
-    and the figure gathers a little more. */
+/** The build, step by step: each finished step fills its row and the figure
+    gathers a little more. */
 export function BuilderBoard({
   created,
   current,
@@ -21,9 +22,9 @@ export function BuilderBoard({
   outcomes: Array<StepOutcome | null>;
   unlocked: number;
 }) {
-  const lines = builderLines(outcomes, current, unlocked);
-  const connected = lines.filter((line) => line.state === "plugged").length;
-  const complete = connected === lines.length;
+  const connections = stepConnections(outcomes, current, unlocked);
+  const connected = connections.filter((item) => item.state === "plugged").length;
+  const complete = connected === connections.length;
 
   return (
     <div className="builderBoard">
@@ -32,21 +33,22 @@ export function BuilderBoard({
         <p>
           {created || outcomes[REVIEW_STEP]?.done
             ? "Compiled"
-            : `${connected} of ${lines.length} connected`}
+            : `${connected} of ${connections.length} connected`}
         </p>
       </header>
-      <div className="builderBoardLines">
-        <Switchboard
-          label="Build steps"
-          lines={lines}
-          onSelect={(id) => onSelect(Number(id))}
-        >
+      <div className="builderWindow">
+        <AgentWindow>
           <HologramBust
-            presence={created ? 1 : 0.2 + (connected / lines.length) * 0.75}
+            presence={created ? 1 : 0.2 + (connected / connections.length) * 0.75}
             seed={3003}
           />
-        </Switchboard>
+        </AgentWindow>
       </div>
+      <ConnectionList
+        connections={connections}
+        label="Build steps"
+        onSelect={(id) => onSelect(Number(id))}
+      />
       <Button
         aria-current={current === REVIEW_STEP ? "step" : undefined}
         className={complete ? "reviewStep ready" : "reviewStep"}

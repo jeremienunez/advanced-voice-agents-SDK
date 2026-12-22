@@ -1,4 +1,4 @@
-import { memo, useMemo, useRef, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { Button } from "../../components/ui/Button.js";
 import { EmptyState } from "../../components/ui/EmptyState.js";
 import { Icon } from "../../components/ui/Icon.js";
@@ -7,7 +7,6 @@ import { Segmented } from "../../components/ui/Segmented.js";
 import type { AgentBankState } from "../../hooks/useAgentBank.js";
 import { AgentRow } from "./AgentRow.js";
 import { AgentSheet } from "./AgentSheet.js";
-import { SelectionCord } from "./SelectionCord.js";
 import {
   defaultSelectedAgent,
   filterAgents,
@@ -32,7 +31,6 @@ export const AgentLibrary = memo(function AgentLibrary({
   onCreateAgent: () => void;
   onOpenSetup: () => void;
 }) {
-  const hostRef = useRef<HTMLElement>(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<AgentStatusFilter>("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -48,7 +46,7 @@ export const AgentLibrary = memo(function AgentLibrary({
   const firstLoad = bank.loading && bank.agents.length === 0;
 
   return (
-    <section aria-busy={bank.loading} className="library" ref={hostRef}>
+    <section aria-busy={bank.loading} className="library">
       <div className="libraryMain">
         <header className="pageHeader">
           <div>
@@ -146,7 +144,6 @@ export const AgentLibrary = memo(function AgentLibrary({
           onRollback={bank.rollbackAgent}
         />
       ) : null}
-      {selected ? <SelectionCord hostRef={hostRef} selectedId={selected.draftId} /> : null}
     </section>
   );
 });

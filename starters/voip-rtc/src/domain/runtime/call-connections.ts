@@ -1,18 +1,18 @@
 import type { BrowserVoiceSessionSnapshot } from "@voiceagentsdk/core/client/browser";
 import type { CompiledAgentSummary } from "../builder/types.js";
-import type { BoardLine, LineState } from "../shared/board-line.js";
+import type { Connection, ConnectionState } from "../shared/connection.js";
 import { isCallActive } from "./call-status.js";
 
 type ToolCall = BrowserVoiceSessionSnapshot["toolCalls"][number];
 
-/** What the agent is connected to right now, in board order. */
-export function callLines(input: {
+/** What the agent is connected to right now, in the order of the tracks. */
+export function callConnections(input: {
   agent: CompiledAgentSummary | null;
   snapshot: BrowserVoiceSessionSnapshot;
   /** "Gemini Live, Puck", or null while no provider has a key. */
   voice: string | null;
   silent: boolean;
-}): BoardLine[] {
+}): Connection[] {
   const { agent, silent, snapshot, voice } = input;
   const active = isCallActive(snapshot.state);
   const documents = agent?.knowledge?.documentCount ?? 0;
@@ -20,29 +20,29 @@ export function callLines(input: {
   const running = snapshot.toolCalls.filter((call) => call.status !== "completed" && call.status !== "failed");
 
   return [
-    { id: "you", label: "You", cord: "you", ...yourLine(snapshot, active, silent) },
+    { id: "you", label: "You", track: "you", ...yourLine(snapshot, active, silent) },
+    {
+      id: "voice",
+      label: "Voice",
+      track: "voice",
+      detail: voice ?? "Key missing",
+      state: voice === null ? "open" : snapshot.state === "speaking" ? "live" : "plugged",
+    },
     {
       id: "documents",
       label: "Documents",
-      cord: "documents",
+      track: "documents",
       detail: documents === 0 ? "None" : `${documents} to search`,
       state: toolLine(running.filter((call) => readsDocuments(call.name)), documents > 0),
     },
     {
       id: "tools",
       label: "Tools",
-      cord: "tools",
+      track: "tools",
       detail: tools.length === 0 ? "None" : tools.map(readable).join(", "),
       state: toolLine(running.filter((call) => !readsDocuments(call.name)), tools.length > 0),
     },
-    { id: "memory", label: "Memory", cord: "memory", ...memoryLine(snapshot, agent) },
-    {
-      id: "voice",
-      label: "Voice",
-      cord: "voice",
-      detail: voice ?? "Key missing",
-      state: voice === null ? "open" : snapshot.state === "speaking" ? "live" : "plugged",
-    },
+    { id: "memory", label: "Memory", track: "memory", ...memoryLine(snapshot, agent) },
   ];
 }
 
@@ -50,7 +50,7 @@ function yourLine(
   snapshot: BrowserVoiceSessionSnapshot,
   active: boolean,
   silent: boolean,
-): { detail: string; state: LineState } {
+): { detail: string; state: ConnectionState } {
   if (!active) return { detail: "Not connected", state: "open" };
   if (snapshot.state === "connecting") return { detail: "Connecting", state: "waiting" };
   if (snapshot.isMuted) return { detail: "Muted", state: "plugged" };
@@ -63,7 +63,7 @@ function yourLine(
 function memoryLine(
   snapshot: BrowserVoiceSessionSnapshot,
   agent: CompiledAgentSummary | null,
-): { detail: string; state: LineState } {
+): { detail: string; state: ConnectionState } {
   switch (snapshot.learning?.status) {
     case "queued":
     case "running":
@@ -80,13 +80,14 @@ function memoryLine(
   }
 }
 
-function toolLine(running: ToolCall[], connected: boolean): LineState {
+function toolLine(running: ToolCall[], connected: boolean): ConnectionState {
   if (running.some((call) => call.status === "awaiting_confirmation")) return "waiting";
   if (running.length > 0) return "live";
   return connected ? "plugged" : "open";
 }
 
-function readsDocuments(toolName: string): boolean {
+/** Document search is a tool call too, but shows as documents. */
+export function readsDocuments(toolName: string): boolean {
   return toolName.includes("knowledge");
 }
 
