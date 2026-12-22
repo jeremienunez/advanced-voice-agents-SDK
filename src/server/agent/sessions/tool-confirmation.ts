@@ -8,6 +8,8 @@ export interface ToolConfirmationEnvelope {
   status: "confirmation_required";
   pendingActionId: string;
   toolName: string;
+  /** What will run once approved; a validator may have changed the model's. */
+  arguments?: Record<string, unknown>;
   reason?: string;
   expiresAt?: string;
 }
@@ -29,6 +31,7 @@ export function confirmationEnvelope(
     status: "confirmation_required",
     pendingActionId: envelope.pendingActionId,
     toolName: envelope.toolName,
+    arguments: optionalRecord(envelope.arguments),
     reason: optionalString(envelope.reason),
     expiresAt: optionalString(envelope.expiresAt),
   };
@@ -76,4 +79,9 @@ const DEFAULT_REASONS = {
 
 function optionalString(value: unknown): string | undefined {
   return typeof value === "string" ? value : undefined;
+}
+
+function optionalRecord(value: unknown): Record<string, unknown> | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  return value as Record<string, unknown>;
 }

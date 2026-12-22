@@ -24,6 +24,15 @@ const CASES: Array<[string, Schema, unknown[], Array<[unknown, string]>]> = [
     [1, "is below minimum"], [5, "is above maximum"],
   ]],
   ["multipleOf", { multipleOf: 0.1 }, [0.3], [[0.35, "must be a multiple of 0.1"]]],
+  ["multipleOf stays exact on large and small numbers", { multipleOf: 0.01 }, [
+    0, -19.99, 1234567.89, 90071992547409.91, 1e21,
+  ], [
+    [1234567.895, "must be a multiple of 0.01"], [1e-7, "must be a multiple of 0.01"],
+  ]],
+  ["multipleOf refuses a fraction of a large number", { multipleOf: 1 }, [1000000000], [
+    [1000000000.5, "must be a multiple of 1"], [1000000000000000.2, "must be a multiple of 1"],
+    [JSON.parse("1e999"), "is above maximum"],
+  ]],
   ["length", { type: "string", minLength: 2, maxLength: 3 }, ["ab", "🍷🍷🍷"], [
     ["a", "at least 2 characters"], ["abcd", "at most 3 characters"],
   ]],

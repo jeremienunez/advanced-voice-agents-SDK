@@ -177,9 +177,26 @@ function matchesPattern(pattern: string, value: string): boolean {
   }
 }
 
+/** Compared as the decimals written in the JSON: 0.3 is a multiple of 0.1, and
+    no tolerance has to grow with the size of the number. */
 function isMultipleOf(value: number, step: number): boolean {
-  const ratio = value / step;
-  return Math.abs(ratio - Math.round(ratio)) < 1e-9 * Math.max(1, Math.abs(ratio));
+  if (!Number.isFinite(value)) return false;
+  const left = toDecimal(value);
+  const right = toDecimal(step);
+  const exponent = Math.min(left.exponent, right.exponent);
+  const scale = (decimal: { digits: bigint; exponent: number }) => {
+    return decimal.digits * 10n ** BigInt(decimal.exponent - exponent);
+  };
+  return scale(left) % scale(right) === 0n;
+}
+
+function toDecimal(value: number): { digits: bigint; exponent: number } {
+  const [mantissa = "0", exponent = "0"] = value.toExponential().split("e");
+  const [whole = "0", fraction = ""] = mantissa.split(".");
+  return {
+    digits: BigInt(whole + fraction),
+    exponent: Number(exponent) - fraction.length,
+  };
 }
 
 function hasDuplicates(items: readonly unknown[]): boolean {
