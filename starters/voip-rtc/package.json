@@ -8,6 +8,7 @@
     "dev": "bun run scripts/dev/start.ts",
     "dev:server": "pnpm build:sdk && bun run scripts/dev/server.ts",
     "dev:client": "vite --host 0.0.0.0",
+    "build": "pnpm build:sdk && vite build",
     "db:start": "bun run scripts/dev/db.ts start",
     "db:stop": "bun run scripts/dev/db.ts stop",
     "db:status": "bun run scripts/dev/db.ts status",
@@ -56,6 +57,7 @@
     "test:face-liveliness:bdd": "bun run scripts/tests/bdd/test-face-liveliness-bdd.ts",
     "test:holo-micromotion:bdd": "bun run scripts/tests/bdd/test-holo-micromotion-bdd.ts",
     "test:scene-deck:bdd": "bun run scripts/tests/bdd/test-scene-deck-bdd.ts",
+    "test:tool-approvals:bdd": "bun run scripts/tests/bdd/test-tool-approvals-bdd.ts",
     "test:agent-bank-view-model:bdd": "bun run scripts/tests/bdd/test-agent-bank-view-model-bdd.ts",
     "test:runtime-db-credentials:bdd": "bun run scripts/tests/bdd/test-runtime-db-credentials-bdd.ts",
     "test:secret-resolver:bdd": "bun run scripts/tests/bdd/test-secret-resolver-bdd.ts",
@@ -69,6 +71,7 @@
     "test:solid-seams": "bun run scripts/tests/integration/test-solid-seams.ts",
     "test:knowledge-tool": "bun run scripts/tests/integration/test-knowledge-tool.ts",
     "test:rtc-e2e": "pnpm build:sdk && bun run scripts/tests/e2e/rtc.ts",
+    "test:browser-e2e": "pnpm build:sdk && bun run scripts/tests/e2e/browser.ts",
     "typecheck": "pnpm build:sdk && tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
@@ -89,6 +92,7 @@
     "@types/react-dom": "^19.2.3",
     "@types/three": "0.184.0",
     "@vitejs/plugin-react": "^6.0.2",
+    "playwright-core": "1.63.0",
     "typescript": "^5.9.3",
     "vite": "^8.4.4"
   }

@@ -26,7 +26,7 @@ import { loadStarterEnv } from "../tests/shared/env.js";
 type Action = "plan" | "apply" | "status" | "destroy";
 
 const action = (process.argv[2] ?? "plan") as Action;
-const env = await loadStarterEnv(import.meta.url);
+const env = await loadStarterEnv();
 const starterRoot = resolve(new URL("../../", import.meta.url).pathname);
 const stateRoot = join(starterRoot, ".builder-state", "iac");
 const driver = readDriver();

@@ -4,6 +4,7 @@ import type { CompiledAgentSummary } from "../../domain/builder/types.js";
 import { useRtcLab } from "../../hooks/useRtcLab.js";
 import { LearningTimeline } from "./components/LearningTimeline.js";
 import { RtcControlPanel } from "./components/RtcControlPanel.js";
+import { ToolApprovals } from "./components/ToolApprovals.js";
 import { VoiceOrb } from "./components/VoiceOrb.js";
 import { RtcDiagnosticsDrawer } from "./RtcDiagnosticsDrawer.js";
 
@@ -120,6 +121,8 @@ export function RtcLab({
             </p>
           )}
         </aside>
+
+        <ToolApprovals toolCalls={rtc.snapshot.toolCalls} voiceWsUrl={rtc.wsUrl} />
       </main>
 
       <RtcDiagnosticsDrawer

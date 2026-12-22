@@ -7,7 +7,7 @@ import { runtimeAgentFromDraft } from "../../../server/runtime/compiled-agent.js
 import { runtimeKnowledgeTools } from "../../../server/runtime/knowledge-tools.js";
 import { loadStarterEnv } from "../shared/env.js";
 
-const env = await loadStarterEnv(import.meta.url);
+const env = await loadStarterEnv();
 const draft = activeCompiledDraft();
 if (!draft?.compiled) fail("No active compiled draft");
 

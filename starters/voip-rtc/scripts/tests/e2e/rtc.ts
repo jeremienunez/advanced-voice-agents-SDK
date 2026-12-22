@@ -1,16 +1,14 @@
-import { createServer } from "node:net";
 import { loadStarterEnv } from "../shared/env.js";
+import { startManagedStarter } from "../shared/managed-starter.js";
 
 type JsonRecord = Record<string, unknown>;
 
-const starterRoot = new URL("../../../", import.meta.url).pathname;
-const env = await loadStarterEnv(import.meta.url);
+const env = await loadStarterEnv();
 
 const timeoutMs = readNumber(env.RTC_E2E_TIMEOUT_MS, 30_000);
 const durationMs = readNumber(env.RTC_E2E_AUDIO_DURATION_MS, 1200);
-let managedServer: Bun.Subprocess | null = null;
-
-const serverUrl = env.RTC_E2E_SERVER_URL ?? (await startManagedServer());
+const managedStarter = env.RTC_E2E_SERVER_URL ? null : await startManagedStarter();
+const serverUrl = env.RTC_E2E_SERVER_URL ?? managedStarter?.url;
 
 const session = await getJson(`${serverUrl}/builder/session`);
 const activeDraftId = readString(session, "activeDraftId");
@@ -186,66 +184,7 @@ console.log(
   ),
 );
 
-stopManagedServer();
-
-async function startManagedServer(): Promise<string> {
-  const port = await findFreePort();
-  const url = `http://127.0.0.1:${port}`;
-  managedServer = Bun.spawn(["bun", "server/index.ts"], {
-    cwd: starterRoot,
-    stdout: "inherit",
-    stderr: "inherit",
-    env: {
-      ...env,
-      AGENT_LEARNING_PROFILE: "auto_apply_prompt_safe",
-      RTC_E2E_FAKE_PROVIDER: "1",
-      VOICE_SERVER_PORT: String(port),
-    },
-  });
-
-  await Promise.race([
-    waitForHealth(url),
-    managedServer.exited.then((code) => {
-      throw new Error(`Managed RTC server exited before healthcheck: ${code}`);
-    }),
-  ]);
-  return url;
-}
-
-function stopManagedServer(): void {
-  managedServer?.kill();
-  managedServer = null;
-}
-
-async function waitForHealth(url: string): Promise<void> {
-  const startedAt = Date.now();
-  while (Date.now() - startedAt < 20_000) {
-    try {
-      const response = await fetch(`${url}/health`);
-      if (response.ok) return;
-    } catch {
-      // Retry until the isolated server is ready.
-    }
-    await Bun.sleep(250);
-  }
-  throw new Error(`Server did not become healthy: ${url}`);
-}
-
-async function findFreePort(): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const server = createServer();
-    server.listen(0, "127.0.0.1", () => {
-      const address = server.address();
-      if (typeof address === "object" && address?.port) {
-        const port = address.port;
-        server.close(() => resolve(port));
-        return;
-      }
-      server.close(() => reject(new Error("Unable to allocate a free port")));
-    });
-    server.on("error", reject);
-  });
-}
+await managedStarter?.stop();
 
 async function getJson(url: string): Promise<JsonRecord> {
   const response = await fetch(url);
@@ -292,7 +231,6 @@ function assert(condition: unknown, message: string): asserts condition {
 }
 
 function fail(message: string): never {
-  stopManagedServer();
   console.error(JSON.stringify({ status: "error", error: message }, null, 2));
   process.exit(1);
 }

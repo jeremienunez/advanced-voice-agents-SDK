@@ -3,6 +3,7 @@ import {
   AudioContractPanel,
   EventsPanel,
   SessionPanel,
+  ToolCallsPanel,
   TranscriptPanel,
 } from "./components/RtcPanels.js";
 
@@ -48,6 +49,7 @@ export function RtcDiagnosticsDrawer({
               selectedProvider={rtc.selectedProvider}
             />
             <TranscriptPanel snapshot={rtc.snapshot} />
+            <ToolCallsPanel snapshot={rtc.snapshot} />
             <AudioContractPanel
               audioMode={rtc.audioMode}
               runtimeConfig={rtc.runtimeConfig}

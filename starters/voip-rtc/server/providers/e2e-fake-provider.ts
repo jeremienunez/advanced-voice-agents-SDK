@@ -18,6 +18,9 @@ export class E2EFakeRealtimeProvider implements IRealtimeProvider {
   private functionHandler: ((call: ProviderFunctionCall) => void) | null = null;
   readonly submittedResults: Array<{ callId: string; result: unknown }> = [];
 
+  /** @param toolNames tools the session offers to the model */
+  constructor(private readonly toolNames: readonly string[] = []) {}
+
   get isConnected(): boolean {
     return this.state === "connected";
   }
@@ -38,6 +41,17 @@ export class E2EFakeRealtimeProvider implements IRealtimeProvider {
         arguments: JSON.stringify({ label: "smile", intensity: 0.8 }),
       });
     }, 2500);
+    /* deterministic approval probe: an agent built with schedule_follow_up asks
+       for a confirmation, so the approval loop can be tried without a model */
+    if (!this.toolNames.includes("schedule_follow_up")) return;
+    setTimeout(() => {
+      if (this.state !== "connected") return;
+      this.emitFunctionCall({
+        callId: "e2e-approval-1",
+        name: "schedule_follow_up",
+        arguments: JSON.stringify({ topic: "Send the route plan", dueAt: "2030-01-15" }),
+      });
+    }, 1500);
   }
 
   async disconnect(): Promise<void> {
@@ -64,6 +78,9 @@ export class E2EFakeRealtimeProvider implements IRealtimeProvider {
     _triggerResponse?: boolean,
   ): Promise<void> {
     this.submittedResults.push({ callId, result });
+    if (callId === "e2e-approval-1") {
+      this.transcriptHandler?.(`Tool answer received: ${JSON.stringify(result)}`, true, "assistant");
+    }
   }
   onFunctionCall(handler: (call: ProviderFunctionCall) => void): void {
     this.functionHandler = handler;
