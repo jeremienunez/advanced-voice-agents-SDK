@@ -3,79 +3,68 @@ import type { AgentBuildDraft } from "./types.js";
 export interface BusyState {
   title: string;
   detail: string;
-  steps: string[];
 }
 
 export function getBusyState(busy: string): BusyState {
   switch (busy) {
     case "prompt":
       return {
-        title: "Builder LLM is planning the agent",
+        title: "Drafting the behavior",
         detail:
-          "The builder is extracting missing questions, voice direction, and prompt part 1.",
-        steps: ["Intent", "Guardrails", "Voice", "Prompt"],
+          "Looking for open questions, a voice and a first prompt.",
       };
     case "prompt-confirm":
       return {
-        title: "Prompt blueprint is being validated",
+        title: "Saving your answers",
         detail:
-          "User clarifications are merged into prompt part 1 before the knowledge stage.",
-        steps: ["Answers", "Assumptions", "Prompt", "Save"],
+          "They are merged into the prompt.",
       };
     case "documents":
       return {
-        title: "Documents are being parsed",
+        title: "Reading the documents",
         detail:
-          "The starter normalizes uploaded files before asking for a knowledge strategy.",
-        steps: ["Read", "Classify", "Validate"],
+          "Their text is extracted and checked.",
       };
     case "knowledge":
       return {
-        title: "Knowledge strategy is being designed",
+        title: "Planning the search strategy",
         detail:
-          "The configured builder model is choosing between vector, lexical, hybrid, RAPTOR, and KG paths.",
-        steps: ["Metadata", "Chunking", "Indexes", "KG"],
+          "Choosing how to cut, index and search the documents.",
       };
     case "research":
       return {
-        title: "Autonomous knowledge growth is running",
+        title: "Researching the subject",
         detail:
-          "The knowledge agent spends its bounded search budget on cited sources, then distills new RAG/KG material.",
-        steps: ["Budget", "Search", "Sources", "Distill"],
+          "Reading cited sources within the limits you set.",
       };
     case "compile-knowledge":
       return {
-        title: "Knowledge store compile is running",
+        title: "Indexing the documents",
         detail:
-          "Voyage embeddings and Postgres pgvector are prepared for the validated plan.",
-        steps: ["Chunks", "Embeddings", "FTS", "HNSW"],
+          "Embedding each passage and storing it in Postgres.",
       };
     case "database-plan":
       return {
-        title: "Database strategy is being planned",
+        title: "Planning the database",
         detail:
-          "The configured builder model is proposing isolated SQL, vectorization, indexes, and safe repositories.",
-        steps: ["Schema", "SQL", "Vector", "Repos"],
+          "Writing the schema, its indexes and safe access rules.",
       };
     case "database-apply":
       return {
-        title: "Knowledge database is being created",
+        title: "Creating the database",
         detail:
-          "The server validates the SQL allowlist, opens a transaction, and provisions the agent schema.",
-        steps: ["Validate", "Transaction", "Schema", "Indexes"],
+          "The SQL is checked, then applied in one transaction.",
       };
     case "compile-agent":
       return {
-        title: "Agent spec is being compiled",
+        title: "Compiling the agent",
         detail:
-          "The final prompt, selected tools, and RTC-ready SDK artifact are assembled.",
-        steps: ["Tools", "Prompt", "SDK spec", "RTC"],
+          "Assembling the final prompt, the tools and the voice.",
       };
     default:
       return {
-        title: "Work is running",
-        detail: "The builder is processing the current step.",
-        steps: ["Validate", "Process", "Save"],
+        title: "Working",
+        detail: "The builder is processing this step.",
       };
   }
 }

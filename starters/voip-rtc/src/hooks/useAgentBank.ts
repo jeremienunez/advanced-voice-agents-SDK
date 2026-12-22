@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   activateAgentSession,
   fetchAgents,
@@ -27,6 +27,7 @@ export function useAgentBank({
   const [loading, setLoading] = useState(true);
   const [busyDraftId, setBusyDraftId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const loadAgents = useCallback(async () => {
     setLoading(true);
@@ -44,9 +45,10 @@ export function useAgentBank({
     void loadAgents();
   }, [loadAgents, refreshKey]);
 
-  async function loadInRtc(agent: AgentBankItem) {
+  const loadInRtc = useCallback(async (agent: AgentBankItem) => {
     setBusyDraftId(agent.draftId);
     setMessage(null);
+    setNotice(null);
     try {
       const session = await activateAgentSession(apiBase, agent.draftId);
       if (!session.artifact) throw new Error("Selected agent is not compiled");
@@ -62,11 +64,12 @@ export function useAgentBank({
     } finally {
       setBusyDraftId(null);
     }
-  }
+  }, [apiBase, onLoadRtc]);
 
-  async function resumeDraft(agent: AgentBankItem) {
+  const resumeDraft = useCallback(async (agent: AgentBankItem) => {
     setBusyDraftId(agent.draftId);
     setMessage(null);
+    setNotice(null);
     try {
       const payload = await fetchDraft(apiBase, agent.draftId);
       onResumeBuilder(payload.draft);
@@ -75,36 +78,46 @@ export function useAgentBank({
     } finally {
       setBusyDraftId(null);
     }
-  }
+  }, [apiBase, onResumeBuilder]);
 
-  async function rollbackAgent(agent: AgentBankItem) {
+  const rollbackAgent = useCallback(async (agent: AgentBankItem) => {
     setBusyDraftId(agent.draftId);
     setMessage(null);
+    setNotice(null);
     try {
       const result = await rollbackAgentVersion(apiBase, agent.draftId);
-      setMessage(result.reason);
       await loadAgents();
+      setNotice(result.reason);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not rollback agent");
     } finally {
       setBusyDraftId(null);
     }
-  }
+  }, [apiBase, loadAgents]);
 
-  const agents = bank?.agents ?? [];
-  const compiledCount = agents.filter((agent) => agent.kind === "compiled").length;
-
-  return {
-    bank,
-    loading,
+  /* one identity per change: a live call re-renders the app many times a
+     second, and the library must not follow */
+  return useMemo(() => ({
+    agents: bank?.agents ?? [],
     busyDraftId,
-    message,
-    agents,
-    compiledCount,
-    draftCount: agents.length - compiledCount,
     loadAgents,
     loadInRtc,
+    loading,
+    message,
+    notice,
     resumeDraft,
     rollbackAgent,
-  };
+  }), [
+    bank,
+    busyDraftId,
+    loadAgents,
+    loadInRtc,
+    loading,
+    message,
+    notice,
+    resumeDraft,
+    rollbackAgent,
+  ]);
 }
+
+export type AgentBankState = ReturnType<typeof useAgentBank>;

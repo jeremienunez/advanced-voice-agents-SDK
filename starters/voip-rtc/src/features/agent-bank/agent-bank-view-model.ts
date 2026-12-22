@@ -28,7 +28,18 @@ export function defaultSelectedAgent(agents: AgentBankItem[]): AgentBankItem | n
 }
 
 export function readinessLabel(agent: AgentBankItem): string {
-  if (agent.canRunRtc) return "Ready for RTC";
+  if (agent.canRunRtc) return "Ready to call";
   if (agent.kind === "draft") return "Draft";
   return "Needs attention";
+}
+
+export function readinessTone(agent: AgentBankItem): "ready" | "idle" | "warning" {
+  if (agent.canRunRtc) return "ready";
+  return agent.kind === "draft" ? "idle" : "warning";
+}
+
+export function knowledgeLabel(agent: AgentBankItem): string {
+  const count = agent.knowledge?.documentCount ?? 0;
+  if (count === 0) return "None";
+  return `${count} ${count === 1 ? "document" : "documents"}`;
 }

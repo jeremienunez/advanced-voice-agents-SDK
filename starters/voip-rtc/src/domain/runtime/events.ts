@@ -10,10 +10,27 @@ export interface EventLogEntry {
   timestamp: string;
 }
 
-export function eventFromMessage(message: ServerVoiceMessage): EventLogEntry {
+const MAX_EVENTS = 100;
+
+/** Newest first. Successive partial transcripts are one line that grows. */
+export function recordMessage(
+  events: EventLogEntry[],
+  message: ServerVoiceMessage,
+): EventLogEntry[] {
+  const entry = eventFromMessage(message);
+  const growing = message.type === "transcript" &&
+    events[0]?.label === PARTIAL_LABEL;
+  return [entry, ...(growing ? events.slice(1) : events)].slice(0, MAX_EVENTS);
+}
+
+const PARTIAL_LABEL = "transcript.partial";
+
+function eventFromMessage(message: ServerVoiceMessage): EventLogEntry {
   return {
     id: crypto.randomUUID(),
-    label: message.type,
+    label: message.type === "transcript" && !message.isFinal
+      ? PARTIAL_LABEL
+      : message.type,
     detail: summarizeMessage(message),
     timestamp: new Date().toLocaleTimeString(),
   };

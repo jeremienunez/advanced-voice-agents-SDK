@@ -1,0 +1,225 @@
+.builderForm {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.fieldGrid.wide {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+.modelRole {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.panelActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.panelSection {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.panelSection + .panelSection {
+  padding-top: 24px;
+  border-top: 1px solid var(--studio-line);
+}
+
+.panelSection > p {
+  max-width: 64ch;
+  color: var(--studio-muted);
+}
+
+/* ─── Behavior ─── */
+.ruleColumns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--studio-line);
+}
+
+.ruleColumns li {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--studio-line);
+}
+
+.ruleColumns li:last-child {
+  border-bottom: 0;
+}
+
+/* ─── Documents ─── */
+.documentDrop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 26px 20px;
+  border: 1.5px dashed var(--studio-line-strong);
+  border-radius: var(--radius);
+  color: var(--studio-muted);
+  text-align: center;
+}
+
+.documentDrop strong {
+  color: var(--studio-ink);
+  font-weight: 550;
+}
+
+.documentDrop:hover,
+.documentDrop:focus-within {
+  border-color: var(--studio-action);
+  background: var(--studio-action-soft);
+}
+
+.documentDrop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.documentDrop.busy {
+  opacity: 0.6;
+}
+
+.documentList button {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 8px;
+  border: 0;
+  border-top: 1px solid var(--studio-line);
+  background: transparent;
+  text-align: left;
+}
+
+.documentList button:hover {
+  background: var(--studio-sunken);
+}
+
+.documentList strong {
+  overflow: hidden;
+  color: var(--studio-ink);
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.documentList span {
+  color: var(--studio-muted);
+  font-size: var(--text-sm);
+}
+
+.documentList .failed {
+  color: var(--studio-danger);
+}
+
+.documentViewer {
+  width: min(760px, calc(100vw - 32px));
+  max-height: 82vh;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--studio-surface);
+  box-shadow: var(--shadow-pop);
+  color: var(--studio-text);
+}
+
+.documentViewer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.documentViewer::backdrop {
+  background: rgba(13, 13, 18, 0.42);
+}
+
+.documentViewer header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 14px 14px 22px;
+  border-bottom: 1px solid var(--studio-line);
+}
+
+.documentViewer pre {
+  margin: 0;
+  padding: 20px 22px;
+  overflow: auto;
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+/* ─── Services ─── */
+.serviceList li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 2px 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--studio-line);
+}
+
+.serviceList strong {
+  color: var(--studio-ink);
+  font-weight: 550;
+}
+
+.serviceList strong::first-letter {
+  text-transform: uppercase;
+}
+
+.serviceList small {
+  grid-column: 1 / -1;
+  color: var(--studio-muted);
+}
+
+/* ─── Tools ─── */
+.toolChoices label {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 2px 14px;
+  padding: 16px 12px;
+  border-top: 1px solid var(--studio-line);
+  cursor: pointer;
+}
+
+.toolChoices label:hover {
+  background: var(--studio-sunken);
+}
+
+.toolChoices input {
+  grid-row: 1 / 4;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--studio-action);
+}
+
+.toolChoices strong {
+  color: var(--studio-ink);
+  font-weight: 600;
+}
+
+.toolChoices small {
+  grid-column: 2;
+  color: var(--studio-muted);
+  font-size: var(--text-sm);
+}
+
+.toolChoices .toolIssue {
+  color: var(--studio-danger);
+}

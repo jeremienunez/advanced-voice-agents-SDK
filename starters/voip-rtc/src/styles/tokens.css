@@ -1,0 +1,97 @@
+/* One neutral ground, one action hue, one hue reserved for a live call.
+   The --studio-*-rgb triplets are also read by the WebGL scene. */
+:root {
+  --font-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 28px;
+
+  --studio-bg: #ffffff;
+  --studio-rail: #f5f5f6;
+  --studio-surface: #ffffff;
+  --studio-sunken: #f7f7f8;
+  --studio-hover: #efeff1;
+  --studio-line: #e4e4e8;
+  --studio-line-strong: #cdcdd4;
+
+  --studio-ink: #17171b;
+  --studio-text: #33333a;
+  --studio-muted: #63636e;
+
+  --studio-action: #3438d6;
+  --studio-action-hover: #2a2db8;
+  --studio-action-soft: #ececfd;
+  --studio-on-action: #ffffff;
+  --studio-action-rgb: 52, 56, 214;
+
+  --studio-live: #d93a12;
+  --studio-live-soft: #fdece6;
+
+  --studio-success: #17784a;
+  --studio-success-soft: #e6f4ec;
+  --studio-success-rgb: 23, 120, 74;
+
+  --studio-warning: #8f5a00;
+  --studio-warning-soft: #fbf1dc;
+
+  --studio-danger: #b8243f;
+  --studio-danger-soft: #fbe9ec;
+  --studio-danger-rgb: 184, 36, 63;
+
+  /* The stage never follows the theme: the hologram is additive light. */
+  --stage-bg: #0d0d12;
+  --stage-line: #2a2a34;
+  --stage-raised: #1a1a22;
+  --stage-ink: #f3f3f7;
+  --stage-muted: #a3a3b2;
+  --stage-live: #ff6a3d;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --shadow-pop: 0 12px 40px rgba(18, 18, 28, 0.18), 0 0 0 1px rgba(18, 18, 28, 0.06);
+  --ease: 180ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  color-scheme: light;
+}
+
+.studio-dark {
+  --studio-bg: #151518;
+  --studio-rail: #101012;
+  --studio-surface: #1c1c20;
+  --studio-sunken: #1b1b1f;
+  --studio-hover: #26262b;
+  --studio-line: #2c2c32;
+  --studio-line-strong: #45454e;
+
+  --studio-ink: #f4f4f7;
+  --studio-text: #d3d3da;
+  --studio-muted: #a0a0ac;
+
+  --studio-action: #a0a4ff;
+  --studio-action-hover: #b9bcff;
+  --studio-action-soft: #26274a;
+  --studio-on-action: #14143a;
+  --studio-action-rgb: 160, 164, 255;
+
+  --studio-live: #ff7d54;
+  --studio-live-soft: #3d1f15;
+
+  --studio-success: #63cf97;
+  --studio-success-soft: #16321f;
+  --studio-success-rgb: 99, 207, 151;
+
+  --studio-warning: #e8b35a;
+  --studio-warning-soft: #36290f;
+
+  --studio-danger: #ff8a9e;
+  --studio-danger-soft: #3d1a22;
+  --studio-danger-rgb: 255, 138, 158;
+
+  --shadow-pop: 0 16px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  color-scheme: dark;
+}

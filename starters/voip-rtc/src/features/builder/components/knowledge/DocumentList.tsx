@@ -1,154 +1,72 @@
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import { useState } from "react";
 import { fetchKnowledgeDocument } from "../../../../api/builderApi.js";
-import { Button } from "../../../../components/ui/Button.js";
+import { Icon } from "../../../../components/ui/Icon.js";
 import type { KnowledgeDocument } from "../../../../domain/builder/knowledge.js";
-import { formatDocumentMetadata } from "../../../../domain/shared/formatters.js";
-import "../../styles/components/knowledge/DocumentList.css";
+import {
+  formatDocumentMetadata,
+  formatFileSize,
+} from "../../../../domain/shared/document-format.js";
+import { DocumentViewer } from "./DocumentViewer.js";
 
 export function DocumentList({
   apiBase,
-  draftId,
   documents,
+  draftId,
 }: {
   apiBase: string;
-  draftId?: string;
   documents: KnowledgeDocument[];
+  draftId?: string;
 }) {
-  const [selectedDocument, setSelectedDocument] =
-    useState<KnowledgeDocument | null>(null);
-  const [loadingDocumentId, setLoadingDocumentId] = useState<string | null>(null);
-  const [viewerError, setViewerError] = useState<string | null>(null);
+  const [opened, setOpened] = useState<KnowledgeDocument | null>(null);
+  const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!selectedDocument) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeViewer();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedDocument]);
-
-  async function openDocument(knowledgeDocument: KnowledgeDocument) {
-    setViewerError(null);
-    if (knowledgeDocument.text || !draftId) {
-      setSelectedDocument(knowledgeDocument);
+  async function open(item: KnowledgeDocument) {
+    setError(null);
+    if (item.text || !draftId) {
+      setOpened(item);
       return;
     }
-    setLoadingDocumentId(knowledgeDocument.id);
+    setLoadingId(item.id);
     try {
-      const response = await fetchKnowledgeDocument(
-        apiBase,
-        draftId,
-        knowledgeDocument.id,
-      );
-      setSelectedDocument(response.document);
-    } catch (error) {
-      setSelectedDocument(knowledgeDocument);
-      setViewerError(
-        error instanceof Error ? error.message : "Document could not be opened",
-      );
+      const response = await fetchKnowledgeDocument(apiBase, draftId, item.id);
+      setOpened(response.document);
+    } catch (reason) {
+      setOpened(item);
+      setError(reason instanceof Error ? reason.message : "The document did not open.");
     } finally {
-      setLoadingDocumentId(null);
+      setLoadingId(null);
     }
   }
 
-  function closeViewer() {
-    setSelectedDocument(null);
-    setViewerError(null);
-  }
-
-  const selectedText = selectedDocument?.text?.trim();
+  if (documents.length === 0) return null;
 
   return (
-    <div className="documentList">
-      <h3 className="knowledge-section-title">
-        Documents importés ({documents.length})
-      </h3>
-      {documents.length === 0 ? (
-        <div className="knowledge-empty-state">
-          Aucun document n'a été importé. Téléversez des fichiers ci-dessus ou
-          lancez une recherche autonome.
-        </div>
-      ) : (
-        <div className="documentRows">
-          {documents.map((knowledgeDocument) => (
-            <article key={knowledgeDocument.id} className="documentRow">
-              <div>
-                <strong className="documentName">{knowledgeDocument.name}</strong>
-                <span className="documentKind">{knowledgeDocument.kind}</span>
-              </div>
-              <span className="agent-badge compiled documentStatus">
-                {knowledgeDocument.status}
+    <>
+      <ul className="documentList">
+        {documents.map((item) => (
+          <li key={item.id}>
+            <button
+              disabled={loadingId === item.id}
+              onClick={() => void open(item)}
+              type="button"
+            >
+              <Icon name="document" />
+              <strong>{item.name}</strong>
+              <span className={item.error ? "failed" : undefined}>
+                {item.error ?? [
+                  item.kind === "web_research" ? "Web research" : item.kind.toUpperCase(),
+                  formatFileSize(item.sizeBytes),
+                  formatDocumentMetadata(item),
+                ].filter(Boolean).join(", ")}
               </span>
-              <em className="documentMeta">
-                {formatDocumentMetadata(knowledgeDocument)}
-              </em>
-              <Button
-                className="documentOpenButton"
-                disabled={loadingDocumentId === knowledgeDocument.id}
-                onClick={() => void openDocument(knowledgeDocument)}
-                title={`Open ${knowledgeDocument.name}`}
-                type="button"
-                variant="ghost"
-              >
-                {loadingDocumentId === knowledgeDocument.id ? "Loading" : "Open"}
-              </Button>
-            </article>
-          ))}
-        </div>
-      )}
-      {selectedDocument ? createPortal(
-        <div className="documentViewerBackdrop" onMouseDown={closeViewer}>
-          <section
-            aria-labelledby="documentViewerTitle"
-            aria-modal="true"
-            className="documentViewer"
-            onMouseDown={(event) => event.stopPropagation()}
-            role="dialog"
-          >
-            <header className="documentViewerHeader">
-              <div>
-                <p className="studioEyebrow">Knowledge document</p>
-                <h3 id="documentViewerTitle">{selectedDocument.name}</h3>
-              </div>
-              <Button
-                aria-label="Close document"
-                className="documentViewerClose"
-                onClick={closeViewer}
-                title="Close document"
-                type="button"
-                variant="ghost"
-              >
-                x
-              </Button>
-            </header>
-            <dl className="documentViewerFacts">
-              <div>
-                <dt>Type</dt>
-                <dd>{selectedDocument.kind}</dd>
-              </div>
-              <div>
-                <dt>Status</dt>
-                <dd>{selectedDocument.status}</dd>
-              </div>
-              <div>
-                <dt>Size</dt>
-                <dd>
-                  {selectedDocument.sizeBytes
-                    ? `${selectedDocument.sizeBytes} bytes`
-                    : "unknown"}
-                </dd>
-              </div>
-            </dl>
-            {viewerError ? <p className="error">{viewerError}</p> : null}
-            <pre className="documentViewerBody">
-              {selectedText || "No readable text available."}
-            </pre>
-          </section>
-        </div>,
-        document.body,
+            </button>
+          </li>
+        ))}
+      </ul>
+      {opened ? (
+        <DocumentViewer document={opened} error={error} onClose={() => setOpened(null)} />
       ) : null}
-    </div>
+    </>
   );
 }

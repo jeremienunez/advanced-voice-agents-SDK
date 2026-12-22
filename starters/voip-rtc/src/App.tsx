@@ -1,135 +1,169 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { DEFAULT_BUILDER_URL } from "./api/constants.js";
+import { CommandPalette } from "./components/layout/CommandPalette.js";
 import { StudioShell } from "./components/layout/StudioShell.js";
-import { defaultAppMode, type AppMode } from "./domain/app/mode.js";
+import { buildCommands, type StudioCommand } from "./domain/app/commands.js";
+import { modesForView, parseAppMode, type AppMode } from "./domain/app/mode.js";
+import { studioNavItems } from "./domain/app/studio.js";
 import type {
   AgentBuildDraft,
   CompiledAgentSummary,
 } from "./domain/builder/types.js";
-import { AgentBank } from "./features/agent-bank/AgentBank.js";
+import { isCallActive } from "./domain/runtime/call-status.js";
+import { formatDuration } from "./domain/shared/formatters.js";
+import { AgentLibrary } from "./features/agent-bank/AgentLibrary.js";
 import { BuilderLab } from "./features/builder/BuilderLab.js";
-import { CommandCenter } from "./features/command-center/CommandCenter.js";
-import { OnboardingConfig } from "./features/onboarding/OnboardingConfig.js";
-import { RtcLab } from "./features/rtc/RtcLab.js";
+import { SetupPage } from "./features/onboarding/SetupPage.js";
+import { CallScreen } from "./features/rtc/CallScreen.js";
+import { useAgentBank } from "./hooks/useAgentBank.js";
 import { useBuilderSessionRestore } from "./hooks/useBuilderSessionRestore.js";
+import { useRtcLab } from "./hooks/useRtcLab.js";
+import { useStudioPreferences } from "./hooks/useStudioPreferences.js";
+
+const apiBase = import.meta.env.VITE_BUILDER_API_URL ?? DEFAULT_BUILDER_URL;
 
 export function App() {
-  const [studioMode, setStudioMode] = useState<"ui" | "ide">(() => {
-    return (localStorage.getItem("studio_mode") as "ui" | "ide") ?? "ide";
-  });
+  const { changeView, dark, toggleTheme, view } = useStudioPreferences();
   const [mode, setMode] = useState<AppMode>(() => {
-    const params = new URLSearchParams(window.location.search);
-    const initialMode = params.get("mode") as AppMode;
-    const allowed: AppMode[] = ["command", "builder", "agents", "rtc", "environment"];
-    if (initialMode && allowed.includes(initialMode)) {
-      return initialMode;
-    }
-    return defaultAppMode;
+    return parseAppMode(new URLSearchParams(window.location.search).get("mode"));
   });
   const [compiledAgent, setCompiledAgent] =
     useState<CompiledAgentSummary | null>(null);
-  const [restoredDraft, setRestoredDraft] = useState<AgentBuildDraft | null>(
-    null,
-  );
-  const [agentBankRefreshKey, setAgentBankRefreshKey] = useState(0);
+  const [restoredDraft, setRestoredDraft] = useState<AgentBuildDraft | null>(null);
+  const [bankRefreshKey, setBankRefreshKey] = useState(0);
+  /* a new key is a new, empty build */
+  const [buildKey, setBuildKey] = useState(0);
+  const [builderOpened, setBuilderOpened] = useState(mode === "builder");
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
-  const handleStudioModeChange = useCallback((next: "ui" | "ide") => {
-    setStudioMode(next);
-    localStorage.setItem("studio_mode", next);
-    if (next === "ui") {
-      setMode((current) => {
-        if (current === "command" || current === "rtc") return current;
-        return "command";
-      });
-    }
+  /* both live here so a call and an unfinished build survive navigation */
+  const call = useRtcLab(compiledAgent);
+
+  const allowed = modesForView(view);
+  const shown = allowed.includes(mode) ? mode : "agents";
+  const canBuild = view === "complete";
+  const navItems = useMemo(
+    () => studioNavItems.filter((item) => modesForView(view).includes(item.mode)),
+    [view],
+  );
+
+  const open = useCallback((next: AppMode) => {
+    setMode(next);
+    if (next === "builder") setBuilderOpened(true);
   }, []);
+  const openSetup = useCallback(() => open("environment"), [open]);
+  const createAgent = useCallback(() => {
+    setBuildKey((current) => current + 1);
+    open("builder");
+  }, [open]);
+  const resumeBuild = useCallback((draft: AgentBuildDraft) => {
+    setBuildKey((current) => current + 1);
+    setRestoredDraft(draft);
+    open("builder");
+  }, [open]);
+  const consumeRestoredDraft = useCallback(() => setRestoredDraft(null), []);
+  const { client } = call;
+  const loadAgent = useCallback((artifact: CompiledAgentSummary) => {
+    if (isCallActive(client.current.state)) client.disconnect();
+    setCompiledAgent(artifact);
+    setBankRefreshKey((current) => current + 1);
+    open("rtc");
+  }, [client, open]);
+
+  const bank = useAgentBank({
+    apiBase,
+    onLoadRtc: loadAgent,
+    onResumeBuilder: resumeBuild,
+    refreshKey: bankRefreshKey,
+  });
+  useBuilderSessionRestore({ apiBase, onCompiled: setCompiledAgent });
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("mode") !== mode) {
-      params.set("mode", mode);
-      window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("mode") === shown) return;
+    url.searchParams.set("mode", shown);
+    try {
+      window.history.replaceState(null, "", url);
+    } catch {
+      /* sandboxed frames refuse it: the address is a convenience */
     }
-  }, [mode]);
+  }, [shown]);
 
-  const builderApiBase =
-    import.meta.env.VITE_BUILDER_API_URL ?? DEFAULT_BUILDER_URL;
-  const activeAgentLabel =
-    compiledAgent?.publicAgentName ?? compiledAgent?.draftId;
-
-  const loadRtcAgent = useCallback((artifact: CompiledAgentSummary) => {
-    setCompiledAgent(artifact);
-    setMode("rtc");
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey)) return;
+      event.preventDefault();
+      setPaletteOpen((current) => !current);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const restoreCompiledAgent = useCallback((artifact: CompiledAgentSummary) => {
-    setCompiledAgent(artifact);
-  }, []);
-
-  const handleCompiled = useCallback(
-    (artifact: CompiledAgentSummary) => {
-      setAgentBankRefreshKey((current) => current + 1);
-      loadRtcAgent(artifact);
-    },
-    [loadRtcAgent],
-  );
-
-  useBuilderSessionRestore({
-    apiBase: builderApiBase,
-    onCompiled: restoreCompiledAgent,
-  });
+  const runCommand = (command: StudioCommand) => {
+    switch (command.kind) {
+      case "open":
+        return open(command.mode);
+      case "call":
+        return void bank.loadInRtc(command.agent);
+      case "resume":
+        return void bank.resumeDraft(command.agent);
+      case "create":
+        return createAgent();
+      case "theme":
+        return toggleTheme();
+    }
+  };
 
   return (
-    <div className="appFrame">
-      <StudioShell
-        mode={mode}
-        onModeChange={setMode}
-        studioMode={studioMode}
-        onStudioModeChange={handleStudioModeChange}
-        health={{
-          tone: compiledAgent ? "ready" : "idle",
-          label: compiledAgent ? "Agent loaded" : "Studio ready",
-          detail: activeAgentLabel ?? "No active RTC agent",
-        }}
-      >
-        {mode === "command" ? (
-          <CommandCenter
-            apiBase={builderApiBase}
-            refreshKey={agentBankRefreshKey}
-            onCreateAgent={() => setMode("builder")}
-            onLoadRtc={loadRtcAgent}
-            onOperateAgents={() => setMode("agents")}
-            onOpenEnvironment={() => setMode("environment")}
-            onResumeBuilder={(draft) => {
-              setRestoredDraft(draft);
-              setMode("builder");
-            }}
-          />
-        ) : mode === "builder" ? (
+    <StudioShell
+      callLabel={call.isActive ? formatDuration(call.snapshot.durationMs) : null}
+      dark={dark}
+      mode={shown}
+      navItems={navItems}
+      onModeChange={open}
+      onOpenPalette={() => setPaletteOpen(true)}
+      onToggleTheme={toggleTheme}
+      onViewChange={changeView}
+      view={view}
+    >
+      {shown === "agents" ? (
+        <AgentLibrary
+          bank={bank}
+          canBuild={canBuild}
+          onCreateAgent={createAgent}
+          onOpenSetup={openSetup}
+        />
+      ) : null}
+      {builderOpened ? (
+        <div hidden={shown !== "builder"}>
           <BuilderLab
-            apiBase={builderApiBase}
+            apiBase={apiBase}
+            key={buildKey}
+            onCompiled={loadAgent}
+            onOpenSetup={openSetup}
+            onRestoredDraftConsumed={consumeRestoredDraft}
             restoredDraft={restoredDraft}
-            onRestoredDraftConsumed={() => setRestoredDraft(null)}
-            onCompiled={handleCompiled}
           />
-        ) : mode === "agents" ? (
-          <AgentBank
-            apiBase={builderApiBase}
-            refreshKey={agentBankRefreshKey}
-            onLoadRtc={loadRtcAgent}
-            onResumeBuilder={(draft) => {
-              setRestoredDraft(draft);
-              setMode("builder");
-            }}
-          />
-        ) : mode === "rtc" ? (
-          <RtcLab compiledAgent={compiledAgent} />
-        ) : mode === "environment" ? (
-          <OnboardingConfig apiBase={builderApiBase} />
-        ) : (
-          null
-        )}
-      </StudioShell>
-    </div>
+        </div>
+      ) : null}
+      {shown === "rtc" ? (
+        <CallScreen
+          agentName={compiledAgent?.publicAgentName ?? compiledAgent?.draftId ?? null}
+          call={call}
+          onChooseAgent={() => open("agents")}
+          onOpenSetup={canBuild ? openSetup : null}
+          showTechnical={canBuild}
+        />
+      ) : null}
+      {shown === "environment" ? <SetupPage apiBase={apiBase} /> : null}
+
+      {paletteOpen ? (
+        <CommandPalette
+          commands={buildCommands({ agents: bank.agents, canBuild, navItems })}
+          onClose={() => setPaletteOpen(false)}
+          onRun={runCommand}
+        />
+      ) : null}
+    </StudioShell>
   );
 }

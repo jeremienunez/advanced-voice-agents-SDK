@@ -1,72 +1,61 @@
-import type { Dispatch, SetStateAction } from "react";
-import { Button } from "../../../components/ui/Button.js";
-import { Panel } from "../../../components/ui/Panel.js";
-import type {
-  AgentBuildDraft,
-  ToolRegistryItem,
-} from "../../../domain/builder/types.js";
-import { ToolContractStatus } from "./ToolContractStatus.js";
+import { Notice } from "../../../components/ui/Notice.js";
+import type { ToolBuildContract } from "../../../domain/builder/tooling.js";
+import type { BuilderState } from "../../../hooks/useBuilderLab.js";
 
-export function ToolRegistryPanel({
-  draft,
-  toolRegistry,
-  selectedTools,
-  busy,
-  canCompile,
-  setSelectedTools,
-  compileAgent,
-}: {
-  draft: AgentBuildDraft | null;
-  toolRegistry: ToolRegistryItem[];
-  selectedTools: string[];
-  busy: string | null;
-  canCompile: boolean;
-  setSelectedTools: Dispatch<SetStateAction<string[]>>;
-  compileAgent: () => Promise<void>;
-}) {
-  const contractsByName = new Map(
-    draft?.toolBuildPlan?.tools.map((tool) => [tool.name, tool]) ?? [],
+const EFFECTS: Record<ToolBuildContract["sideEffect"], string> = {
+  none: "Changes nothing",
+  read: "Reads only",
+  write: "Writes data",
+  external_action: "Acts outside the studio",
+  handoff: "Hands the call over",
+};
+
+export function ToolRegistryPanel({ builder }: { builder: BuilderState }) {
+  const { draft, selectedTools, setSelectedTools, toolRegistry } = builder;
+  const contracts = new Map(
+    draft?.toolBuildPlan?.tools.map((tool) => [tool.name, tool]),
   );
+
   return (
-    <Panel title="5. Tool Registry">
-      <div className="toolGrid">
+    <div className="builderForm">
+      {builder.databaseReady ? null : (
+        <Notice>Create the database before compiling the agent.</Notice>
+      )}
+      <ul className="toolChoices">
         {toolRegistry.map((tool) => {
-          const contract = contractsByName.get(tool.name);
+          const contract = contracts.get(tool.name);
+          const issue = draft?.toolValidation?.issues.find((item) => {
+            return item.toolName === tool.name;
+          });
           return (
-            <label key={tool.name} className="toolOption">
-              <input
-                name={`tool-${tool.name}`}
-                type="checkbox"
-                checked={selectedTools.includes(tool.name)}
-                onChange={(event) => {
-                  setSelectedTools((current) =>
-                    event.target.checked
+            <li key={tool.name}>
+              <label>
+                <input
+                  checked={selectedTools.includes(tool.name)}
+                  name={`tool-${tool.name}`}
+                  onChange={(event) => {
+                    const { checked } = event.target;
+                    setSelectedTools((current) => checked
                       ? [...new Set([...current, tool.name])]
-                      : current.filter((item) => item !== tool.name),
-                  );
-                }}
-              />
-              <span>
-                <strong>{tool.title}</strong>
-                <em>{tool.description}</em>
-                <ToolContractStatus
-                  contract={contract}
-                  validation={draft?.toolValidation}
+                      : current.filter((name) => name !== tool.name));
+                  }}
+                  type="checkbox"
                 />
-              </span>
-            </label>
+                <strong>{tool.title}</strong>
+                <p>{tool.description}</p>
+                <small>
+                  {[
+                    contract ? EFFECTS[contract.sideEffect] : null,
+                    contract?.confirmation.required ? "asks the caller first" : null,
+                    tool.requiresKnowledge ? "needs documents" : null,
+                  ].filter(Boolean).join(", ")}
+                </small>
+                {issue ? <small className="toolIssue">{issue.message}</small> : null}
+              </label>
+            </li>
           );
         })}
-      </div>
-      <div className="actions">
-        <Button
-          onClick={() => void compileAgent()}
-          disabled={!canCompile || !draft?.promptPlan || Boolean(busy)}
-          variant="primary"
-        >
-          {busy === "compile-agent" ? "Compiling" : "Compile agent"}
-        </Button>
-      </div>
-    </Panel>
+      </ul>
+    </div>
   );
 }

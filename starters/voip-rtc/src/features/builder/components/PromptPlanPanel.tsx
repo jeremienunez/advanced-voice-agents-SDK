@@ -1,77 +1,73 @@
-import { Metric } from "../../../components/ui/Metric.js";
-import { Panel } from "../../../components/ui/Panel.js";
-import type { AgentBuildDraft } from "../../../domain/builder/types.js";
+import { Button } from "../../../components/ui/Button.js";
+import { Facts } from "../../../components/ui/Facts.js";
+import { TextareaField } from "../../../components/ui/TextareaField.js";
+import type { BuilderState } from "../../../hooks/useBuilderLab.js";
 
-export function PromptPlanPanel({
-  draft,
-  answers,
-  busy,
-  updateAnswer,
-  confirmPromptPlan,
-}: {
-  draft: AgentBuildDraft | null;
-  answers: Record<string, string>;
-  busy: string | null;
-  updateAnswer: (questionId: string, value: string) => void;
-  confirmPromptPlan: () => Promise<boolean>;
-}) {
-  const questions = draft?.promptPlan?.questions ?? [];
+export function PromptPlanPanel({ builder }: { builder: BuilderState }) {
+  const plan = builder.draft?.promptPlan;
+  if (!plan) return null;
+  const { recommendedVoice: voice } = plan;
 
   return (
-    <Panel title="2. Builder LLM Plan">
-      {draft?.promptPlan ? (
-        <>
-          <div className="decisionGrid">
-            <Metric
-              label="Voice"
-              value={`${draft.promptPlan.recommendedVoice.voice} - ${draft.promptPlan.recommendedVoice.tone}`}
+    <div className="builderForm">
+      {plan.questions.length > 0 ? (
+        <section className="panelSection">
+          <h2>Questions for you</h2>
+          <p>Leave one empty to accept what the builder assumed.</p>
+          {plan.questions.map((question) => (
+            <TextareaField
+              hint={question.reason}
+              key={question.id}
+              label={question.label}
+              name={question.id}
+              onValueChange={(value) => builder.updatePromptAnswer(question.id, value)}
+              rows={2}
+              value={builder.promptAnswers[question.id] ?? ""}
             />
-            <Metric
-              label="Confidence"
-              value={`${Math.round((draft.promptPlan.confidence ?? 0) * 100)}%`}
-            />
+          ))}
+          <div className="panelActions">
+            <Button
+              disabled={Boolean(builder.busy)}
+              onClick={() => void builder.confirmPromptPlan()}
+              variant="primary"
+            >
+              Save the answers
+            </Button>
           </div>
-          <div className="promptBlueprintGrid">
-            <section className="promptQuestionStack">
-              <h3>Questions à trancher</h3>
-              {questions.length > 0 ? (
-                questions.map((question) => (
-                  <label key={question.id} className="promptQuestionCard">
-                    <span>{question.label}</span>
-                    <textarea
-                      value={answers[question.id] ?? ""}
-                      placeholder="Réponse courte, ou laissez vide pour valider l'hypothèse du builder."
-                      onChange={(event) => updateAnswer(question.id, event.target.value)}
-                    />
-                  </label>
-                ))
-              ) : (
-                <p className="muted">Aucune question bloquante restante.</p>
-              )}
-              <button
-                className="primary promptConfirmButton"
-                disabled={Boolean(busy)}
-                type="button"
-                onClick={() => void confirmPromptPlan()}
-              >
-                Valider le blueprint
-              </button>
-            </section>
-            <section className="promptAssumptionStack">
-              <h3>Hypothèses validées</h3>
-              {draft.promptPlan.assumptions.map((item) => (
-                <p key={item} className="assumptionLine">
-                  {item}
-                </p>
-              ))}
-            </section>
-          </div>
-        </>
-      ) : (
-        <p className="muted">
-          The selected builder model will compose prompt part 1 after step 1.
-        </p>
-      )}
-    </Panel>
+        </section>
+      ) : null}
+
+      <section className="panelSection">
+        <h2>Voice</h2>
+        <Facts
+          items={[
+            { label: "Voice", value: voice.voice, detail: voice.provider },
+            { label: "Tone", value: voice.tone, detail: voice.rationale },
+            ...(plan.confidence === undefined ? [] : [{
+              label: "Confidence",
+              value: `${Math.round(plan.confidence * 100)}%`,
+            }]),
+          ]}
+        />
+      </section>
+
+      <div className="ruleColumns">
+        <RuleList items={plan.doRules} title="Always" />
+        <RuleList items={plan.dontRules} title="Never" />
+        <RuleList items={plan.assumptions} title="Assumed" />
+      </div>
+    </div>
+  );
+}
+
+function RuleList({ items, title }: { items: string[]; title: string }) {
+  if (items.length === 0) return null;
+  return (
+    <section>
+      <h2>{title}</h2>
+      <ul>
+        {items.map((item) => <li key={item}>{item}</li>)}
+      </ul>
+    </section>
   );
 }

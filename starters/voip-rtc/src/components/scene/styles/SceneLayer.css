@@ -1,11 +1,17 @@
-/* Persistent deck canvases. Both hosts are fixed and untransformed —
-   never add transform/filter/will-change/fill-mode:forwards to them or
-   to any ancestor (containing-block trap, see design-system fadeIn note). */
+/* Persistent canvases. Both hosts are fixed and untransformed: never add
+   transform/filter/will-change to them or to any ancestor, it would turn
+   that ancestor into their containing block. */
 .sceneBackdropLayer {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
+  display: none;
+  background: var(--stage-bg);
   pointer-events: none;
+}
+
+.sceneBackdropLayer.on {
+  display: block;
 }
 
 .sceneStageLayer {

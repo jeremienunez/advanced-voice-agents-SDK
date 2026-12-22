@@ -1,0 +1,198 @@
+.callPanel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--studio-bg);
+}
+
+.callPanelTabs {
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--studio-line);
+}
+
+.conversation,
+.technicalLog {
+  flex: 1;
+  min-height: 0;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.conversation:focus-visible,
+.technicalLog:focus-visible {
+  outline-offset: -2px;
+}
+
+.conversation ol {
+  display: grid;
+  gap: 6px;
+}
+
+.conversationEmpty {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 24px;
+  color: var(--studio-muted);
+  text-align: center;
+}
+
+.conversationEmpty p {
+  max-width: 30ch;
+}
+
+.turn strong {
+  display: block;
+  margin-top: 14px;
+  color: var(--studio-muted);
+  font-size: var(--text-sm);
+  font-weight: 550;
+}
+
+.conversation li:first-child strong {
+  margin-top: 0;
+}
+
+.turn p {
+  color: var(--studio-ink);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.turn.user p {
+  color: var(--studio-action);
+}
+
+.turn.partial p {
+  opacity: 0.62;
+}
+
+.toolCall {
+  margin: 10px 0 4px;
+}
+
+.toolCall summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  background: var(--studio-sunken);
+  cursor: pointer;
+  list-style: none;
+}
+
+.toolCall summary::-webkit-details-marker {
+  display: none;
+}
+
+.toolCall summary span::first-letter {
+  text-transform: uppercase;
+}
+
+.toolCall summary small {
+  margin-left: auto;
+  color: var(--studio-muted);
+  font-size: var(--text-sm);
+}
+
+.toolCall.completed small {
+  color: var(--studio-success);
+}
+
+.toolCall.failed small {
+  color: var(--studio-danger);
+}
+
+.toolCall.awaiting_confirmation summary {
+  background: var(--studio-warning-soft);
+}
+
+.toolCall.awaiting_confirmation small {
+  color: var(--studio-warning);
+}
+
+.toolCall pre {
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+  background: var(--studio-sunken);
+}
+
+.callRecap {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border-bottom: 1px solid var(--studio-line);
+}
+
+.callRecap dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.callRecap dt {
+  color: var(--studio-muted);
+  font-size: var(--text-sm);
+}
+
+.callRecap dd {
+  color: var(--studio-ink);
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.learning {
+  padding: 11px 14px;
+  border-radius: var(--radius);
+  background: var(--studio-action-soft);
+}
+
+.learning strong {
+  display: block;
+  color: var(--studio-ink);
+}
+
+.learning.applied {
+  background: var(--studio-success-soft);
+}
+
+.learning.pending_approval {
+  background: var(--studio-warning-soft);
+}
+
+.learning.failed {
+  background: var(--studio-danger-soft);
+}
+
+.technicalLog h2 {
+  margin: 22px 0 8px;
+}
+
+.technicalLog li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--studio-line);
+}
+
+.technicalLog li code {
+  color: var(--studio-ink);
+}
+
+.technicalLog li time {
+  color: var(--studio-muted);
+  font-size: var(--text-xs);
+}
+
+.technicalLog li span {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  color: var(--studio-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -7,7 +7,7 @@ It is intentionally not a product example. It is a starter kit for future VOIP
 projects:
 
 - Bun WebSocket voice server.
-- React/Vite browser RTC lab.
+- React/Vite studio: agents, builder, call and setup screens.
 - Runtime provider configuration exposed through `GET /config`.
 - Gemini Live and OpenAI Realtime provider wiring.
 - Browser PCM16 24 kHz capture/playback through SDK worklets.
@@ -46,7 +46,7 @@ scripts/
 
 ```mermaid
 flowchart LR
-  React[React RTC Lab] --> Client[BrowserVoiceSessionClient]
+  React[React call screen] --> Client[BrowserVoiceSessionClient]
   Client --> WS[/voice/ws]
   WS --> Service[BrowserVoiceService]
   Service --> Session[RealtimeVoiceSession]
@@ -65,7 +65,7 @@ flowchart TD
   ResearchLLM --> Teacher[Verifier LLM task]
   Knowledge --> Database[Postgres/pgvector plan]
   Database --> Compile[CompiledAgentArtifact]
-  Compile --> RTC[RTC Lab session agent id]
+  Compile --> RTC[Call session agent id]
 ```
 
 The builder harness exposes model profiles by role:
@@ -145,7 +145,7 @@ the external OpenTofu/cloud-init runner. The external runner requires
 `BUILDER_INFRA_TOFU_MODULE_DIR`, forwards only allowlisted process env, validates
 VM cloud-init before `tofu apply`, and refuses local targets or destroy.
 
-The browser starter opens on `Onboarding` before Builder or RTC Lab. It checks
+The `Setup` screen says what is missing before the first call. It checks
 Docker, kubectl, K3s readiness, Terraform/OpenTofu availability, writes
 allowlisted runtime/auth/infra values to ignored `.env.local`, and guides
 non-dev users through preview, local apply, and status checks. Destructive
@@ -180,7 +180,7 @@ Useful apply env vars:
 
 The starter can automatically improve an active compiled agent after an RTC
 session ends. The voice session closes first; learning then continues
-asynchronously and emits `learning.status` updates to the RTC Lab.
+asynchronously and emits `learning.status` updates to the call screen.
 
 ```mermaid
 flowchart LR
@@ -202,7 +202,7 @@ entities and relations, then appends a validated agent version. Guardrails keep
 versions append-only, keep a rollback pointer, audit every apply/rollback, redact
 secret-looking learned memory, and forbid destructive infra migration.
 
-The RTC Lab demonstrates the closed loop: after session end, the UI shows
+The call screen shows the closed loop: after the call, its recap goes through
 `queued`, `running`, `evaluated`, and a terminal learning status. In demo mode,
 prompt-safe learning can append a new agent version while tool and infra changes
 remain approval-gated.
@@ -259,11 +259,14 @@ The page is served to this machine only. To open it from a phone on the same
 network, start with `VITE_DEV_HOST=0.0.0.0`, and stop it when you are done.
 
 No provider key yet? `RTC_E2E_FAKE_PROVIDER=1` simulates the realtime model. In
-the RTC Lab pick the `E2E silence` input and start: an agent built with
+the call settings pick the `Silence` input and start: an agent built with
 `schedule_follow_up` asks for an approval, so the whole loop can be tried.
 
-The first screen is the guided onboarding flow. Use `Launchpad` after the local
-checks and required settings are clear.
+The studio opens on your agents. `Setup` lists the keys and services still
+missing.
+
+To look around without a server or a key, `pnpm demo` runs the studio with
+sample agents and a scripted, silent call (`VITE_STUDIO_DEMO=1`, client only).
 
 The server listens on `http://localhost:8787` by default and exposes:
 
