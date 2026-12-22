@@ -4,6 +4,12 @@ import type {
   PendingActionRecord,
   PendingActionResolveInput,
 } from "../../../sdk/types.js";
+import {
+  assertPendingActionTransition,
+  expirePendingAction,
+  isExecutionOutcome,
+  isPendingActionOpen,
+} from "./pending-action-transitions.js";
 
 export interface InMemoryPendingActionPortOptions {
   defaultTtlMs?: number;
@@ -24,7 +30,7 @@ class InMemoryPendingActionPort implements PendingActionPort {
   constructor(private readonly options: InMemoryPendingActionPortOptions) {}
 
   create(input: PendingActionCreateInput): PendingActionRecord {
-    const now = this.options.now?.() ?? new Date();
+    const now = this.now();
     this.expireOpenActions(now);
     this.assertPendingQuota(input.sessionId);
     const action: PendingActionRecord = {
@@ -40,18 +46,16 @@ class InMemoryPendingActionPort implements PendingActionPort {
   }
 
   get(id: string): PendingActionRecord | null {
-    this.expireAction(id, this.options.now?.() ?? new Date());
+    this.expireAction(id, this.now());
     return this.actions.get(id) ?? null;
   }
 
   resolve(input: PendingActionResolveInput): PendingActionRecord {
-    this.expireAction(input.id, this.options.now?.() ?? new Date());
+    const now = this.now();
+    if (!isExecutionOutcome(input.status)) this.expireAction(input.id, now);
     const current = this.actions.get(input.id);
     if (!current) throw new Error(`Unknown pending action "${input.id}"`);
-    if (current.status === "expired" && input.status !== "expired") {
-      throw new Error(`Pending action "${input.id}" is expired`);
-    }
-    const now = this.options.now?.() ?? new Date();
+    assertPendingActionTransition(current, input.status);
     const resolved: PendingActionRecord = {
       ...current,
       status: input.status,
@@ -62,11 +66,15 @@ class InMemoryPendingActionPort implements PendingActionPort {
     return resolved;
   }
 
+  private now(): Date {
+    return this.options.now?.() ?? new Date();
+  }
+
   private assertPendingQuota(sessionId: string): void {
     const limit = this.options.maxPendingActionsPerSession;
     if (!Number.isFinite(limit) || !limit || limit < 1) return;
     const open = Array.from(this.actions.values()).filter((action) =>
-      action.sessionId === sessionId && isOpen(action.status)
+      action.sessionId === sessionId && isPendingActionOpen(action.status)
     ).length;
     if (open >= limit) {
       throw new Error(
@@ -76,41 +84,16 @@ class InMemoryPendingActionPort implements PendingActionPort {
   }
 
   private expireOpenActions(now: Date): void {
-    for (const action of this.actions.values()) {
-      if (isOpen(action.status) && isExpired(action, now)) {
-        this.actions.set(action.id, expiredAction(action, now));
-      }
-    }
+    for (const id of this.actions.keys()) this.expireAction(id, now);
   }
 
   private expireAction(id: string, now: Date): void {
     const action = this.actions.get(id);
-    if (action && isOpen(action.status) && isExpired(action, now)) {
-      this.actions.set(id, expiredAction(action, now));
-    }
+    if (action) this.actions.set(id, expirePendingAction(action, now));
   }
 }
 
 function expiresAt(now: Date, ttlMs: number | undefined): string | undefined {
   if (!Number.isFinite(ttlMs) || !ttlMs || ttlMs < 1) return undefined;
   return new Date(now.getTime() + ttlMs).toISOString();
-}
-
-function isExpired(action: PendingActionRecord, now: Date): boolean {
-  return Boolean(action.expiresAt && Date.parse(action.expiresAt) <= now.getTime());
-}
-
-function isOpen(status: PendingActionRecord["status"]): boolean {
-  return status === "confirmation_required" || status === "approved";
-}
-
-function expiredAction(
-  action: PendingActionRecord,
-  now: Date,
-): PendingActionRecord {
-  return {
-    ...action,
-    status: "expired",
-    resolvedAt: now.toISOString(),
-  };
 }

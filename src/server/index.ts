@@ -26,7 +26,7 @@ export type {
   SessionEndReason, SessionErrorEvent, SessionState, SessionSummary,
   SmsCommand, SmsInboundWebhook, SmsOutboundMessage, SmsParsedMessage,
   SmsResponseFormat, SmsStatus, SmsStatusWebhook, SpeechEvent,
-  StateMachineConfig, StateMetadata, StateTransitionResult, TranscriptEvent,
+  StateMachineConfig, StateMetadata, StateTransitionResult, ToolConfirmationResolution, TranscriptEvent,
   TransportConfig, TransportConnectedEvent, TransportDisconnectedEvent, TransportErrorEvent,
   TransportMessage, TransportState, TransportType, TurnDetectionConfig,
   TwilioCallStatus, TwilioConnectedMessage, TwilioDtmfMessage, TwilioMarkMessage,
@@ -60,18 +60,18 @@ export type {
 } from "./agent/handlers/index.js";
 
 export {
-  addPendingToolCall, allowsInput, allowsOutput, AudioPipeline,
+  addPendingToolCall, allowsInput, allowsOutput, assertPendingActionTransition, AudioPipeline,
   clearAllPendingToolCalls, clearInterrupted, createAudioPipeline, createInMemoryPendingActionPort,
   createInterruptController, createRealtimeVoiceSession, createSessionContext, createSessionSummary,
-  createStateMachine, getValidNextStates, incrementMessageCount, InterruptController,
-  isTerminal, isValidTransition, RealtimeVoiceSession, SessionStateMachine,
+  createStateMachine, expirePendingAction, getValidNextStates, incrementMessageCount, InterruptController,
+  isExecutionOutcome, isTerminal, isValidTransition, RealtimeVoiceSession, SessionStateMachine,
   setInterrupted, STATE_METADATA, STATE_TRANSITIONS, ToolExecutionPolicyEngine,
   updateActivity, updateState,
 } from "./agent/sessions/index.js";
 
 export type {
   ApprovedPendingActionExecutionInput, AudioPipelineDeps, InMemoryPendingActionPortOptions, InterruptControllerDeps,
-  RealtimeVoiceSessionDeps, ToolAuthorizationResult, ToolExecutionPolicyAuditEvent, ToolExecutionPolicyEngineOptions,
+  RealtimeVoiceSessionDeps, ToolArgumentValidator, ToolAuthorizationResult, ToolExecutionPolicyAuditEvent, ToolExecutionPolicyEngineOptions,
   ToolExecutionPolicyInput,
 } from "./agent/sessions/index.js";
 

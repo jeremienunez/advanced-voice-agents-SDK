@@ -110,7 +110,7 @@ export const publicApiEntries = [
       "ToolSideEffect", "ToolValidationIssue", "ToolValidationReport", "ToolValidationRequest", "VectorizationIndexKind", "VectorizationPlan",
       "VoiceAffect", "VoiceAffectLabel",
       "VoiceAgentSdkDefinition", "VoiceLearningStatus", "VoiceLearningSummary", "VoiceProvider", "VoiceRecommendation", "VoiceSessionStartOptions",
-      "VoiceSessionSummary",
+      "VoiceSessionSummary", "VoiceToolConfirmation",
     ],
   },
   {
@@ -128,14 +128,14 @@ export const publicApiEntries = [
       "GEMINI_OUTPUT_SAMPLE_RATE", "GROK_DEFAULT_SAMPLE_RATE", "GROK_EVENTS", "GROK_NATIVE_MULAW_FORMAT", "GeminiRealtimeTransport", "GrokRealtimeTransport",
       "InterruptController", "OPENAI_BYTES_PER_SAMPLE", "OPENAI_CHANNELS", "OPENAI_SAMPLE_RATE", "OpenAIChatTransport", "OpenAIRealtimeTransport",
       "RealtimeVoiceSession", "RnnoiseDenoiser", "STATE_METADATA", "STATE_TRANSITIONS", "SessionStateMachine", "ToolExecutionPolicyEngine",
-      "TwilioSmsTransport", "TwilioVoiceTransport", "addPendingToolCall", "allowsInput", "allowsOutput", "buildOpenAIRealtimeSessionConfig",
+      "TwilioSmsTransport", "TwilioVoiceTransport", "addPendingToolCall", "allowsInput", "allowsOutput", "assertPendingActionTransition", "buildOpenAIRealtimeSessionConfig",
       "calculateAudioDurationMs", "clearAllPendingToolCalls", "clearInterrupted", "createA2AJsonRpcMailboxAdapter", "createA2AMailboxMcpTools", "createA2AMailboxTaskRouter",
       "createAgentMailboxWorker", "createAudioChunk", "createAudioPipeline", "createBargeInHandler", "createBrowserMediaBridgeDefinition", "createBrowserMediaHandler",
       "createBrowserVoiceService", "createCascadedRealtimeTransport", "createConsoleEventSink", "createConsoleLoggerPort", "createDefaultBrowserMediaBridgeFactory", "createEvent",
       "createGeminiRealtimeTransport", "createGrokRealtimeTransport", "createInMemoryAgentMailbox", "createInMemoryMemoryStore", "createInMemoryPendingActionPort", "createInterruptController",
       "createMcpJsonRpcToolAdapter", "createMcpStreamableHttpToolHandler", "createMcpToolRegistryAdapter", "createOpenAIChatTransport", "createOpenAIRealtimeTransport", "createRealtimeVoiceSession",
       "createSessionContext", "createSessionSummary", "createStateMachine", "createTwilioSmsTransport", "createTwilioVoiceTransport", "decodeAudioFromOpenAI",
-      "encodeAudioForOpenAI", "getValidNextStates", "incrementMessageCount", "isTerminal", "isValidTransition", "loadRnnoise",
+      "encodeAudioForOpenAI", "expirePendingAction", "getValidNextStates", "incrementMessageCount", "isExecutionOutcome", "isTerminal", "isValidTransition", "loadRnnoise",
       "noopEventSink", "noopLogger", "parseBrowserVoiceClientMessage", "setInterrupted", "updateActivity", "updateState",
     ],
     types: [
@@ -166,7 +166,7 @@ export const publicApiEntries = [
       "ServerVoiceMessage", "SessionContext", "SessionCreatedEvent", "SessionEndReason", "SessionEndedEvent", "SessionErrorEvent",
       "SessionState", "SessionSummary", "SmsCommand", "SmsInboundWebhook", "SmsOutboundMessage", "SmsParsedMessage",
       "SmsResponseFormat", "SmsStatus", "SmsStatusWebhook", "SpeechEvent", "StateMachineConfig", "StateMetadata",
-      "StateTransitionResult", "ToolAuthorizationResult", "ToolExecutionPolicyAuditEvent", "ToolExecutionPolicyEngineOptions", "ToolExecutionPolicyInput", "TranscriptEvent",
+      "StateTransitionResult", "ToolArgumentValidator", "ToolAuthorizationResult", "ToolConfirmationResolution", "ToolExecutionPolicyAuditEvent", "ToolExecutionPolicyEngineOptions", "ToolExecutionPolicyInput", "TranscriptEvent",
       "TransportConfig", "TransportConnectedEvent", "TransportDisconnectedEvent", "TransportErrorEvent", "TransportMessage", "TransportState",
       "TransportType", "TurnDetectionConfig", "TwilioCallStatus", "TwilioConnectedMessage", "TwilioDtmfMessage", "TwilioMarkMessage",
       "TwilioMediaMessage", "TwilioOutboundAudio", "TwilioSmsConfig", "TwilioStartMessage", "TwilioStopMessage", "TwilioStreamEvent",
@@ -246,7 +246,7 @@ export const publicApiEntries = [
     ],
     types: [
       "BrowserVoiceMediaBridge", "BrowserVoiceMediaBridgeFactory", "BrowserVoiceMediaBridgeOptions", "BrowserVoiceServiceConfig", "BrowserVoiceSessionRequest", "BrowserVoiceSocket",
-      "BrowserVoiceUserContext", "ServerVoiceMessage", "VoiceAffect", "VoiceAffectLabel",
+      "BrowserVoiceUserContext", "ServerVoiceMessage", "VoiceAffect", "VoiceAffectLabel", "VoiceToolConfirmation",
     ],
   },
   {
@@ -265,7 +265,7 @@ export const publicApiEntries = [
     types: [
       "BrowserVoiceAudioMode", "BrowserVoiceSessionCallbacks", "BrowserVoiceSessionClientOptions", "BrowserVoiceSessionSnapshot", "BrowserVoiceState", "BrowserVoiceSupport",
       "ClientVoiceMessage", "ServerVoiceMessage", "ToolCallEntry", "TranscriptEntry", "VoiceAffect", "VoiceAffectLabel", "VoiceLearningStatus", "VoiceLearningSummary",
-      "VoiceProvider", "VoiceSessionStartOptions", "VoiceSessionSummary", "VoiceWSCallbacks", "VoiceWSClient",
+      "VoiceProvider", "VoiceSessionStartOptions", "VoiceSessionSummary", "VoiceToolConfirmation", "VoiceWSCallbacks", "VoiceWSClient",
     ],
   },
 ] as const satisfies readonly PublicApiEntry[];

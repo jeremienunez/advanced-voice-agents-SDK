@@ -97,6 +97,8 @@ export interface ActiveBrowserSession {
   toolCallCount: number;
   transcript: LearningTranscriptEntry[];
   toolCalls: LearningToolCallRecord[];
+  /** Set by the first hang-up signal; later ones must not end it twice. */
+  isEnding?: boolean;
 }
 
 export interface BrowserVoiceSessionEndedInput {

@@ -25,4 +25,5 @@ export type {
   ServerVoiceMessage,
   VoiceAffect,
   VoiceAffectLabel,
+  VoiceToolConfirmation,
 } from "../../sdk/types/browser-voice.js";

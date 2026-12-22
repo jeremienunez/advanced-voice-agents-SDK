@@ -73,6 +73,7 @@ export type {
   VectorizationPlan, VoiceAffect, VoiceAffectLabel, VoiceAgentSdkDefinition,
   VoiceLearningStatus, VoiceLearningSummary,
   VoiceProvider, VoiceRecommendation, VoiceSessionStartOptions, VoiceSessionSummary,
+  VoiceToolConfirmation,
 } from "./types.js";
 
 export {

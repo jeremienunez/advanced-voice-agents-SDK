@@ -1,5 +1,12 @@
-import type { ServerVoiceMessage } from "../../../sdk/types/browser-voice.js";
-import type { VoiceSessionCallbacks } from "../../agent/types/session.types.js";
+import type {
+  ServerVoiceMessage,
+  VoiceToolConfirmation,
+} from "../../../sdk/types/browser-voice.js";
+import { confirmationEnvelope } from "../../agent/sessions/tool-confirmation.js";
+import type {
+  PendingToolCall,
+  VoiceSessionCallbacks,
+} from "../../agent/types/session.types.js";
 import type { AudioChunk } from "../../agent/types/transport.types.js";
 import { adaptPcm16SampleRate } from "./audio.js";
 import type { BrowserVoiceMediaBridge } from "./media-bridge.js";
@@ -103,6 +110,7 @@ export function createBrowserSessionCallbacks(
             name: call.toolName,
             arguments: call.arguments,
             status: call.status,
+            ...confirmationDetails(call),
           },
         });
         return;
@@ -129,4 +137,14 @@ export function createBrowserSessionCallbacks(
       });
     },
   };
+}
+
+function confirmationDetails(
+  call: PendingToolCall,
+): { confirmation?: VoiceToolConfirmation } {
+  if (call.status !== "awaiting_confirmation") return {};
+  const envelope = confirmationEnvelope(call.result);
+  if (!envelope) return {};
+  const { pendingActionId, reason, expiresAt } = envelope;
+  return { confirmation: { pendingActionId, reason, expiresAt } };
 }

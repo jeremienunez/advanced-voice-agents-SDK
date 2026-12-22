@@ -14,4 +14,5 @@ export {
   type ServerVoiceMessage,
   type VoiceAffect,
   type VoiceAffectLabel,
+  type VoiceToolConfirmation,
 } from "./voice-service.js";
