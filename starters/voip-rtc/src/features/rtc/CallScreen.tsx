@@ -1,6 +1,9 @@
 import { useState } from "react";
+import { Switchboard } from "../../components/switchboard/Switchboard.js";
 import { Button } from "../../components/ui/Button.js";
 import { Notice } from "../../components/ui/Notice.js";
+import type { CompiledAgentSummary } from "../../domain/builder/types.js";
+import { callLines } from "../../domain/runtime/call-lines.js";
 import { callStatusLabel } from "../../domain/runtime/call-status.js";
 import type { RtcCall } from "../../hooks/useRtcLab.js";
 import { CallBar } from "./components/CallBar.js";
@@ -10,20 +13,29 @@ import { ToolApprovals } from "./components/ToolApprovals.js";
 import { VoiceOrb } from "./components/VoiceOrb.js";
 
 export function CallScreen({
-  agentName,
+  agent,
   call,
   onChooseAgent,
   onOpenSetup,
   showTechnical,
 }: {
-  agentName: string | null;
+  agent: CompiledAgentSummary | null;
   call: RtcCall;
   onChooseAgent: () => void;
   onOpenSetup: (() => void) | null;
   showTechnical: boolean;
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const { snapshot } = call;
+  const { selectedProvider, snapshot } = call;
+  const agentName = agent?.publicAgentName ?? agent?.draftId ?? null;
+  const lines = callLines({
+    agent,
+    silent: call.audioMode === "silent",
+    snapshot,
+    voice: selectedProvider?.enabled
+      ? [selectedProvider.label, call.voice].filter(Boolean).join(", ")
+      : null,
+  });
 
   return (
     <section className="callScreen">
@@ -42,13 +54,17 @@ export function CallScreen({
           )}
         </header>
 
-        <VoiceOrb
-          affect={snapshot.affect}
-          isMuted={snapshot.isMuted}
-          outputBands={snapshot.outputBands}
-          outputLevel={snapshot.outputLevel}
-          state={snapshot.state}
-        />
+        <div className="callBoard">
+          <Switchboard label="What the agent is connected to" lines={lines}>
+            <VoiceOrb
+              affect={snapshot.affect}
+              isMuted={snapshot.isMuted}
+              outputBands={snapshot.outputBands}
+              outputLevel={snapshot.outputLevel}
+              state={snapshot.state}
+            />
+          </Switchboard>
+        </div>
 
         <div className="callDock">
           <CallIssue call={call} onOpenSetup={onOpenSetup} />

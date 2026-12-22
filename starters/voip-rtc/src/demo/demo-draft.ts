@@ -67,7 +67,7 @@ export function draftFromAgent(item: AgentBankItem): AgentBuildDraft {
   if (!item.database) return planned;
   const applied = withDatabase(planned, "applied");
   return item.canRunRtc
-    ? { ...applied, compiled: artifactOf(applied), selectedTools: item.selectedTools }
+    ? { ...applied, compiled: artifactOf({ ...applied, selectedTools: item.selectedTools }), selectedTools: item.selectedTools }
     : applied;
 }
 
@@ -81,6 +81,13 @@ export function artifactOf(draft: AgentBuildDraft): CompiledAgentSummary {
   return {
     createdAt: new Date().toISOString(),
     draftId: draft.id,
+    knowledge: draft.knowledgePlan
+      ? {
+          documentCount: draft.knowledgePlan.documents.length,
+          status: "compiled",
+          strategy: draft.knowledgePlan.strategy,
+        }
+      : undefined,
     prompt: draft.promptParts.part1 ?? "",
     publicAgentName: draft.identity.publicAgentName,
     selectedTools: draft.selectedTools,

@@ -29,6 +29,7 @@ export function AgentRow({
           {agent.active ? <em>Loaded</em> : null}
         </span>
         <StatusTag tone={readinessTone(agent)}>{readinessLabel(agent)}</StatusTag>
+        <i aria-hidden="true" className="rowJack" />
         <span className="agentRowIntent">{agent.intent || "No purpose recorded."}</span>
         <span className="agentRowMeta">
           {knowledgeLabel(agent) === "None" ? "No documents" : knowledgeLabel(agent)}

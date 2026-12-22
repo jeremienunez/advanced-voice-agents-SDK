@@ -1,32 +1,9 @@
-.builderInspector {
+.builderChecks {
   display: grid;
   min-width: 0;
 }
 
-.inspectorStage {
-  position: relative;
-  height: 300px;
-  margin-bottom: 12px;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  background:
-    radial-gradient(90% 60% at 50% 100%, #23233a 0%, transparent 70%),
-    var(--stage-bg);
-}
-
-.inspectorStage p {
-  position: absolute;
-  inset: auto 0 0;
-  /* above the shared hologram canvas (z 2) */
-  z-index: 3;
-  padding: 36px 16px 14px;
-  background: linear-gradient(transparent, rgba(13, 13, 18, 0.92) 62%);
-  color: var(--stage-ink);
-  font-size: var(--text-lg);
-  font-weight: 600;
-}
-
-.disclosure + .disclosure {
+.builderChecks .disclosure:last-child {
   border-bottom: 1px solid var(--studio-line);
 }
 
@@ -71,7 +48,7 @@
   color: var(--studio-danger);
 }
 
-.builderInspector .codeBlock {
+.builderChecks .codeBlock {
   max-height: 260px;
   white-space: pre-wrap;
 }

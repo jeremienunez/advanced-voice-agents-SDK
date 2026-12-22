@@ -146,6 +146,7 @@
     "test:studio-navigation:bdd": "pnpm --filter @voiceagentsdk/starter-voip-rtc test:studio-navigation:bdd",
     "test:call-screen-model:bdd": "pnpm --filter @voiceagentsdk/starter-voip-rtc test:call-screen-model:bdd",
     "test:setup-page-model:bdd": "pnpm --filter @voiceagentsdk/starter-voip-rtc test:setup-page-model:bdd",
+    "test:switchboard:bdd": "pnpm --filter @voiceagentsdk/starter-voip-rtc test:switchboard:bdd",
     "test:builder-route-ownership:bdd": "pnpm --filter @voiceagentsdk/starter-voip-rtc test:builder-route-ownership:bdd",
     "test:runtime-db-credentials:bdd": "pnpm --filter @voiceagentsdk/starter-voip-rtc test:runtime-db-credentials:bdd",
     "test:secret-resolver:bdd": "pnpm --filter @voiceagentsdk/starter-voip-rtc test:secret-resolver:bdd",

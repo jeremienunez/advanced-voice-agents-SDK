@@ -135,7 +135,7 @@ export function App() {
         />
       ) : null}
       {builderOpened ? (
-        <div hidden={shown !== "builder"}>
+        <div className="studioPane" hidden={shown !== "builder"}>
           <BuilderLab
             apiBase={apiBase}
             key={buildKey}
@@ -148,7 +148,7 @@ export function App() {
       ) : null}
       {shown === "rtc" ? (
         <CallScreen
-          agentName={compiledAgent?.publicAgentName ?? compiledAgent?.draftId ?? null}
+          agent={compiledAgent}
           call={call}
           onChooseAgent={() => open("agents")}
           onOpenSetup={canBuild ? openSetup : null}

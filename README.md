@@ -74,7 +74,7 @@ Six steps from a purpose to an agent you can call: purpose, behavior, knowledge,
 ![Builder](assets/screenshots/builder.png)
 
 ### Call
-Talk to the agent and read the conversation as it happens, with every tool it uses. An action that needs your approval shows its arguments and the time left. After the call, the recap says what the agent learned.
+Talk to the agent and read the conversation as it happens, with every tool it uses. The board shows what the agent is connected to, and the cord in use lights up. An action that needs your approval shows its arguments and the time left. After the call, the recap says what the agent learned.
 ![Call](assets/screenshots/call.png)
 
 ### Setup

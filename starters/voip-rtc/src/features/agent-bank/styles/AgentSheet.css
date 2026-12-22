@@ -1,36 +1,36 @@
 .agentSheet {
+  /* no sticky, transform or z-index here: a stacking context would put the
+     round window under the shared hologram canvas */
   display: grid;
+  align-content: start;
   gap: 16px;
   min-width: 0;
+  height: 100%;
+  padding: 32px 26px 40px;
+  overflow-y: auto;
+  background: var(--enamel);
+  color: var(--on-enamel);
 }
 
-.agentSheetStage {
-  position: relative;
-  height: 330px;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  background:
-    radial-gradient(90% 60% at 50% 100%, #23233a 0%, transparent 70%),
-    var(--stage-bg);
-}
-
-.agentSheetTitle {
-  position: absolute;
-  inset: auto 0 0;
-  /* above the shared hologram canvas (z 2) */
-  z-index: 3;
-  padding: 44px 18px 16px;
-  background: linear-gradient(transparent, rgba(13, 13, 18, 0.92) 62%);
+.agentSheet :focus-visible {
+  outline-color: #ffffff;
 }
 
 .agentSheetTitle h2 {
-  color: var(--stage-ink);
-  font-size: var(--text-xl);
-  letter-spacing: -0.018em;
+  color: inherit;
+  font-size: 50px;
+  line-height: 0.88;
 }
 
 .agentSheetTitle p {
-  color: var(--stage-muted);
+  margin-top: 8px;
+  color: var(--cord-documents);
+  font-size: var(--text-lg);
+}
+
+.agentSheetBoard {
+  height: 380px;
+  margin-inline: -10px;
 }
 
 .agentSheetActions {
@@ -41,36 +41,65 @@
 }
 
 .agentSheetActions .btn {
-  min-height: 42px;
+  min-height: 48px;
+  border-color: transparent;
+  background: var(--enamel-deep);
+  color: #ffffff;
 }
 
-.agentSheet > .btn.ghost {
-  justify-self: start;
-  margin-left: -14px;
+.agentSheetActions .btn.primary {
+  background: #ffffff;
+  color: var(--enamel);
+  font-size: var(--text-lg);
+}
+
+.agentSheetActions .btn.primary:hover:not(:disabled) {
+  background: var(--cord-documents);
+  color: var(--enamel-deep);
+}
+
+.agentSheet .disclosure,
+.agentSheet .facts > div {
+  border-color: #ffffff40;
+}
+
+.agentSheet .disclosure > summary,
+.agentSheet .disclosure > summary .icon,
+.agentSheet .facts :is(dt, dd, small) {
+  color: inherit;
+}
+
+.agentSheet .btn.ghost {
+  margin: 8px 0 0 -14px;
+  color: inherit;
+}
+
+.agentSheet .btn.ghost:hover:not(:disabled) {
+  background: var(--enamel-deep);
+}
+
+@media (max-width: 1080px) {
+  .agentSheet {
+    height: auto;
+    overflow: visible;
+    padding: 18px clamp(16px, 3vw, 40px) 22px;
+  }
 }
 
 @media (max-width: 1080px) and (min-width: 620px) {
   .agentSheet {
-    grid-template-columns: 250px minmax(0, 1fr);
-    align-content: start;
-    column-gap: 24px;
+    grid-template-columns: 320px minmax(0, 1fr);
+    column-gap: 32px;
   }
 
-  .agentSheetStage {
+  .agentSheetBoard {
     grid-row: 1 / 5;
-    height: auto;
-    min-height: 300px;
-    max-height: 400px;
+    height: 350px;
   }
 
-  .agentSheetActions {
-    justify-content: start;
-    grid-auto-columns: 130px;
+  .agentSheetTitle {
+    grid-column: 2;
   }
-}
-
-.agentSheet .disclosure {
-  border-bottom: 0;
 }
 
 @media (max-width: 619px) {
@@ -78,7 +107,15 @@
     gap: 12px;
   }
 
-  .agentSheetStage {
-    height: 230px;
+  .agentSheetTitle h2 {
+    font-size: 38px;
+  }
+
+  .agentSheetBoard {
+    height: 250px;
+  }
+
+  .agentSheetIntent {
+    display: none;
   }
 }

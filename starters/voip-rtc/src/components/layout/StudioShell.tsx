@@ -45,7 +45,7 @@ export function StudioShell({
           <span className="studioMark" aria-hidden="true">
             <i /><i /><i /><i />
           </span>
-          Voice Agent Studio
+          <span>Voice Agent Studio</span>
         </div>
 
         <button className="studioSearch" onClick={onOpenPalette} type="button">
