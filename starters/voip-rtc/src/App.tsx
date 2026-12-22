@@ -37,7 +37,8 @@ export function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   /* both live here so a call and an unfinished build survive navigation */
-  const call = useRtcLab(compiledAgent);
+  const [agentChoice, setAgentChoice] = useState(0);
+  const call = useRtcLab(compiledAgent, agentChoice);
 
   const allowed = modesForView(view);
   const shown = allowed.includes(mode) ? mode : "agents";
@@ -50,8 +51,14 @@ export function App() {
   const open = useCallback((next: AppMode) => {
     setMode(next);
     if (next === "builder") setBuilderOpened(true);
+    /* the builder may have saved a draft since the last visit */
+    if (next === "agents") setBankRefreshKey((current) => current + 1);
   }, []);
   const openSetup = useCallback(() => open("environment"), [open]);
+  const togglePalette = useCallback(() => {
+    setPaletteOpen((current) => !current);
+    setBankRefreshKey((current) => current + 1);
+  }, []);
   const createAgent = useCallback(() => {
     setBuildKey((current) => current + 1);
     open("builder");
@@ -65,10 +72,11 @@ export function App() {
   const { client } = call;
   const loadAgent = useCallback((artifact: CompiledAgentSummary) => {
     if (isCallActive(client.current.state)) client.disconnect();
+    if (artifact.draftId !== compiledAgent?.draftId) setAgentChoice((current) => current + 1);
     setCompiledAgent(artifact);
     setBankRefreshKey((current) => current + 1);
     open("rtc");
-  }, [client, open]);
+  }, [client, compiledAgent, open]);
 
   const bank = useAgentBank({
     apiBase,
@@ -93,11 +101,11 @@ export function App() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey)) return;
       event.preventDefault();
-      setPaletteOpen((current) => !current);
+      togglePalette();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [togglePalette]);
 
   const runCommand = (command: StudioCommand) => {
     switch (command.kind) {
@@ -121,7 +129,7 @@ export function App() {
       mode={shown}
       navItems={navItems}
       onModeChange={open}
-      onOpenPalette={() => setPaletteOpen(true)}
+      onOpenPalette={togglePalette}
       onToggleTheme={toggleTheme}
       onViewChange={changeView}
       view={view}

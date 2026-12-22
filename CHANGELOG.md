@@ -1,5 +1,27 @@
 # Changelog
 
+## fix: agents et appel a jour apres navigation dans le studio
+
+Status: implemented
+Date: 2026-12-22
+
+### Intent
+
+Depuis que le studio garde l'appel et la liste des agents d'un ecran a l'autre,
+tous deux pouvaient montrer un etat ancien.
+
+### Changement de comportement
+
+- La liste des agents se recharge en ouvrant l'ecran Agents ou la palette: un
+  brouillon enregistre par le builder y apparait.
+- Choisir un autre agent vide l'ecran d'appel: la conversation et le bilan
+  d'un agent ne s'affichent plus sous le nom d'un autre.
+
+### Journal
+
+- Starter: `App.tsx`, `hooks/useRtcLab.ts`.
+- Tests: le parcours navigateur appelle un second agent apres un premier appel.
+
 ## feat: formulaires du studio en mouvement
 
 Status: implemented
