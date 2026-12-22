@@ -2,6 +2,7 @@ import {
   createInMemoryPendingActionPort,
   createRealtimeVoiceSession,
   ToolExecutionPolicyEngine,
+  type ToolArgumentValidator,
   type VoiceSessionTool,
 } from "../../../src/server/index.js";
 import { startLab } from "./browser-voice-lab.js";
@@ -17,6 +18,7 @@ process.on("unhandledRejection", (error) => unhandled.push(error));
 
 const results = [
   await scenarioApprovalReachesModelAndBrowser(),
+  await scenarioPersonApprovesTheArgumentsThatWillRun(),
   await scenarioRefusalReachesModelAndBrowser(),
   await scenarioResolutionIsIgnoredWhenNobodyWaits(),
   await scenarioHangUpDuringToolDoesNotCrash(),
@@ -50,6 +52,21 @@ async function scenarioApprovalReachesModelAndBrowser() {
   );
   await lab.close();
   return "approval-reaches-model-and-browser";
+}
+
+/** An application validator may add defaults or rewrite values. */
+async function scenarioPersonApprovesTheArgumentsThatWillRun() {
+  const pendingActions = createInMemoryPendingActionPort({ idFactory: () => "pending-1" });
+  const { lab } = await startAwaitingLab({
+    pendingActions,
+    validateArguments: ({ args }) => ({ ...args, assignee: "sales" }),
+  });
+  const stored = JSON.stringify((await pendingActions.get?.("pending-1"))?.arguments);
+  const shown = JSON.stringify(lab.client.current.toolCalls[0].arguments);
+  assert(stored.includes("sales"), `the validator must have added a value, got ${stored}`);
+  assert(shown === stored, `shown ${shown}, but ${stored} would run`);
+  await lab.close();
+  return "person-approves-the-arguments-that-will-run";
 }
 
 async function scenarioRefusalReachesModelAndBrowser() {
@@ -104,11 +121,15 @@ async function scenarioHangUpDuringToolDoesNotCrash() {
   return "hang-up-during-tool-does-not-crash";
 }
 
-async function startAwaitingLab() {
+async function startAwaitingLab(options: {
+  pendingActions?: ReturnType<typeof createInMemoryPendingActionPort>;
+  validateArguments?: ToolArgumentValidator;
+} = {}) {
   const lab = await startLab({}, {}, {
     tools: [followUpTool()],
     toolPolicyEngine: new ToolExecutionPolicyEngine({
       pendingActions: createInMemoryPendingActionPort({ idFactory: () => "pending-1" }),
+      ...options,
     }),
   });
   await lab.connect();

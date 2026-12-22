@@ -46,7 +46,8 @@ export type ToolAuthorizationResult = boolean | { allowed: boolean; reason?: str
 
 /** App-owned argument check (e.g. a full JSON Schema validator). It runs after
     the built-in subset, so it can only tighten what the engine accepts. Throw to
-    reject; return arguments to normalize them. */
+    reject; return arguments to normalize them. Whoever asks for the call or
+    approves it sees the returned arguments: never put a secret in them. */
 export type ToolArgumentValidator = (input: {
   tool: VoiceSessionTool;
   args: Record<string, unknown>;
@@ -117,6 +118,7 @@ export class ToolExecutionPolicyEngine {
         status: "confirmation_required",
         pendingActionId: pending.id,
         toolName: input.tool.name,
+        arguments: pending.arguments,
         reason: pending.reason,
         expiresAt: pending.expiresAt,
       };

@@ -212,9 +212,11 @@ export class RealtimeVoiceSession implements IVoiceSession {
         providerId: this.config.providerId,
       };
       const result = await this.toolPolicyEngine.execute({ tool, args, context });
-      if (confirmationEnvelope(result)) {
+      const confirmation = confirmationEnvelope(result);
+      if (confirmation) {
         const awaitingConfirmation: PendingToolCall = {
           ...executing,
+          arguments: confirmation.arguments ?? executing.arguments,
           status: "awaiting_confirmation",
           result,
         };
