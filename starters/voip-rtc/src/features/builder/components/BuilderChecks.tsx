@@ -1,24 +1,10 @@
-import { useEffect } from "react";
-import { HologramBust } from "../../../components/hologram/HologramBust.js";
-import { getSceneEngine } from "../../../components/scene/scene-engine.js";
 import { Disclosure } from "../../../components/ui/Disclosure.js";
 import { diagnoseBuilderTrajectory } from "../../../domain/builder/agent-rx.js";
 import type { BuilderState } from "../../../hooks/useBuilderLab.js";
 import { AgentRxPanel } from "./diagnostics/AgentRxPanel.js";
 
-const LAST_STEP = 5;
-
-/** The agent taking shape: each finished step assembles the figure more. */
-export function BuilderInspector({ builder }: { builder: BuilderState }) {
-  const progress = Math.min(builder.unlockedStep, LAST_STEP) / LAST_STEP;
-  const name = builder.draft?.identity.publicAgentName ||
-    builder.form.publicAgentName.trim();
-
-  useEffect(() => {
-    getSceneEngine().setDeckIntensity(progress);
-    return () => getSceneEngine().setDeckIntensity(0);
-  }, [progress]);
-
+/** What the builder has verified and written so far, under every step. */
+export function BuilderChecks({ builder }: { builder: BuilderState }) {
   const report = diagnoseBuilderTrajectory({
     databaseReady: builder.databaseReady,
     documents: builder.documents,
@@ -29,14 +15,7 @@ export function BuilderInspector({ builder }: { builder: BuilderState }) {
   });
 
   return (
-    <aside aria-label="Agent preview" className="builderInspector">
-      <div className="inspectorStage">
-        <HologramBust
-          presence={builder.createdAgent ? 1 : 0.16 + progress * 0.7}
-          seed={3003}
-        />
-        <p>{name || "Unnamed agent"}</p>
-      </div>
+    <aside aria-label="Build checks" className="builderChecks">
       <Disclosure
         aside={report.violations.length === 0
           ? "No issue"

@@ -1,0 +1,89 @@
+.callTracks {
+  --second: 16px;
+  width: min(100% - 2 * clamp(16px, 2.6vw, 34px), 860px);
+  margin-inline: auto;
+}
+
+.callTrack {
+  --track: var(--track-you);
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) minmax(0, 170px);
+  align-items: center;
+  gap: 0 14px;
+  height: 31px;
+}
+
+.callTrack.voice { --track: var(--track-voice); }
+.callTrack.documents { --track: var(--track-documents); }
+.callTrack.tools { --track: var(--track-tools); }
+.callTrack.memory { --track: var(--track-memory); }
+
+.callTrack strong {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.callTrack small {
+  overflow: hidden;
+  color: var(--on-panel-muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.callTrack.live small { color: var(--on-panel); }
+.callTrack.waiting small { color: var(--panel-note); }
+
+.callLane {
+  position: relative;
+  height: 15px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--panel-deep);
+}
+
+/* where the present is written */
+.callLane::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 5px;
+  background: var(--track);
+  opacity: 0.34;
+}
+
+.callTrack.open .callLane::after { opacity: 0; }
+
+.callTracks.running .callTrack.live .callLane::after,
+.callTracks.running .callTrack.waiting .callLane::after { opacity: 1; }
+
+/* the origin of the tape sits on the right edge */
+.callTape {
+  position: absolute;
+  inset: 0 0 0 100%;
+}
+
+.callTape i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: var(--track);
+}
+
+.callTape i.waiting {
+  background: repeating-linear-gradient(110deg, var(--track) 0 5px, transparent 5px 10px);
+}
+
+@media (max-width: 1000px) {
+  .callTracks { --second: 10px; }
+
+  .callTrack {
+    grid-template-columns: 82px minmax(0, 1fr);
+    height: 20px;
+  }
+
+  .callTrack strong { font-size: var(--text-sm); }
+  .callTrack small { display: none; }
+  .callLane { height: 12px; }
+}

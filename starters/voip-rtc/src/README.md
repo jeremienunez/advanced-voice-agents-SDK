@@ -4,7 +4,7 @@ The client is organized around feature slices with shared UI, API, hooks, and do
 
 - `App.tsx` composes the studio shell and active feature.
 - `api/` contains HTTP clients, with builder calls split by builder stage.
-- `components/` contains shared layout, UI primitives, the hologram and its scene. Component-wide CSS lives under each component group's `styles/` folder.
+- `components/` contains shared layout, UI primitives, the hologram and its scene, and the window and list that show an agent with what it uses. Component-wide CSS lives under each component group's `styles/` folder.
 - `domain/app/` contains app shell and navigation models.
 - `domain/builder/` contains builder types, defaults, progress, derived state, and AgentRx diagnostics.
 - `domain/runtime/` contains RTC runtime config, event logs, and microphone diagnostics.

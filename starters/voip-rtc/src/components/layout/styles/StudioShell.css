@@ -12,18 +12,24 @@
   gap: 18px;
   min-width: 0;
   padding: 20px 14px 14px;
-  border-right: 1px solid var(--studio-line);
-  background: var(--studio-rail);
+  border-right: 2px solid var(--on-panel);
+  background: var(--panel);
+  color: var(--on-panel);
+}
+
+.studioRail :focus-visible {
+  outline-color: var(--on-panel);
 }
 
 .studioBrand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   padding: 0 6px;
-  color: var(--studio-ink);
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-size: calc(27px * var(--display-scale));
+  font-weight: var(--display-weight);
+  line-height: var(--display-leading);
 }
 
 /* four bars: the level of a voice */
@@ -31,22 +37,28 @@
   display: flex;
   align-items: center;
   gap: 2.5px;
-  height: 20px;
+  height: 34px;
 }
 
 .studioMark i {
-  width: 3.5px;
+  width: 5px;
   height: 45%;
-  border-radius: 2px;
-  background: var(--studio-action);
+  border-radius: 3px;
+  background: var(--track-voice);
 }
 
 .studioMark i:nth-child(2) {
   height: 100%;
+  background: var(--track-documents);
 }
 
 .studioMark i:nth-child(3) {
   height: 70%;
+  background: var(--track-tools);
+}
+
+.studioMark i:nth-child(4) {
+  background: var(--track-memory);
 }
 
 .studioSearch {
@@ -55,15 +67,15 @@
   gap: 8px;
   min-height: 36px;
   padding: 0 8px 0 10px;
-  border: 1px solid var(--studio-line);
+  border: 0;
   border-radius: var(--radius-sm);
-  background: var(--studio-surface);
-  color: var(--studio-muted);
+  background: var(--panel-deep);
+  color: var(--on-deep-muted);
   text-align: left;
 }
 
 .studioSearch:hover {
-  border-color: var(--studio-line-strong);
+  color: var(--on-panel);
 }
 
 .studioSearch span {
@@ -89,19 +101,20 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--studio-text);
-  font-weight: 550;
+  color: inherit;
+  font-size: 17px;
+  font-weight: 600;
   text-align: left;
   transition: background var(--ease);
 }
 
 .studioNav button:hover {
-  background: var(--studio-hover);
+  background: color-mix(in srgb, var(--panel-deep) 42%, transparent);
 }
 
 .studioNav button[aria-current="page"] {
-  background: var(--studio-action-soft);
-  color: var(--studio-action);
+  background: var(--on-panel);
+  color: var(--panel);
 }
 
 .studioLive {
@@ -109,13 +122,10 @@
   padding: 1px 8px;
   border-radius: 20px;
   background: var(--studio-live);
-  color: #ffffff;
+  color: var(--on-live);
+  font-weight: 700;
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
-}
-
-.studio-dark .studioLive {
-  color: #2a0f05;
 }
 
 .studioRailFoot {
@@ -126,14 +136,34 @@
   margin-top: auto;
 }
 
+.studioRailFoot .segmented {
+  background: var(--panel-deep);
+}
+
 .studioRailFoot .segmented button {
   padding: 0 9px;
+  color: var(--on-deep-muted);
+}
+
+.studioRailFoot .segmented button[aria-pressed="true"] {
+  background: var(--on-deep);
+  color: var(--panel-deep);
+}
+
+.studioRailFoot .btn.ghost,
+.studioRailFoot .btn.ghost:hover:not(:disabled) {
+  background: transparent;
+  color: inherit;
 }
 
 .studioContent {
   position: relative;
   min-width: 0;
   overflow-y: auto;
+}
+
+.studioPane:not([hidden]) {
+  height: 100%;
 }
 
 /* ─── Phones and narrow panes: the rail becomes a top and a bottom bar ─── */
@@ -163,8 +193,9 @@
     grid-row: 3;
     justify-content: space-around;
     padding: 6px 60px calc(6px + env(safe-area-inset-bottom, 0px)) 8px;
-    border-top: 1px solid var(--studio-line);
-    background: var(--studio-rail);
+    border-top: 2px solid var(--on-panel);
+    background: var(--panel);
+    color: var(--on-panel);
   }
 
   .studioNav button {

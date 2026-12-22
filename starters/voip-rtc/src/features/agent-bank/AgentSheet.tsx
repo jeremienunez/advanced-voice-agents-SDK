@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { HologramBust } from "../../components/hologram/HologramBust.js";
+import { AgentWindow } from "../../components/connections/AgentWindow.js";
+import { ConnectionList } from "../../components/connections/ConnectionList.js";
 import { Button } from "../../components/ui/Button.js";
 import { Disclosure } from "../../components/ui/Disclosure.js";
 import { Facts, type Fact } from "../../components/ui/Facts.js";
 import type { AgentBankItem } from "../../domain/builder/types.js";
 import { formatDateTime } from "../../domain/shared/formatters.js";
 import { knowledgeLabel, readinessLabel } from "./agent-bank-view-model.js";
+import { agentConnections } from "./agent-connections.js";
 
 export function AgentSheet({
   agent,
@@ -22,17 +25,19 @@ export function AgentSheet({
   onResume: (agent: AgentBankItem) => Promise<void>;
   onRollback: (agent: AgentBankItem) => Promise<void>;
 }) {
-  /* on a phone the list below matters more than the details */
-  const [detailsOpen] = useState(() => window.matchMedia("(min-width: 620px)").matches);
+  /* stacked, the list below matters more than the details */
+  const [detailsOpen] = useState(() => window.matchMedia("(min-width: 1081px)").matches);
 
   return (
     <aside className="agentSheet" aria-label={agent.publicAgentName}>
-      <div className="agentSheetStage">
-        <HologramBust presence={presenceOf(agent)} seed={4005} />
-        <div className="agentSheetTitle">
-          <h2>{agent.publicAgentName}</h2>
-          <p>{readinessLabel(agent)}</p>
-        </div>
+      <header className="agentSheetTitle">
+        <h2>{agent.publicAgentName}</h2>
+        <p>{readinessLabel(agent)}</p>
+      </header>
+      <div className="agentSheetWindow">
+        <AgentWindow>
+          <HologramBust presence={presenceOf(agent)} seed={4005} />
+        </AgentWindow>
       </div>
 
       <div className="agentSheetActions">
@@ -57,20 +62,20 @@ export function AgentSheet({
         ) : null}
       </div>
 
+      <ConnectionList connections={agentConnections(agent)} label="What this agent is connected to" />
       <p className="agentSheetIntent">{agent.intent || "No purpose recorded."}</p>
       <Disclosure open={detailsOpen} title="Details">
         <Facts items={factsOf(agent)} />
+        {canBuild && agent.evolution?.rollbackAvailable ? (
+          <Button
+            disabled={busy}
+            onClick={() => void onRollback(agent)}
+            variant="ghost"
+          >
+            Go back to version {Math.max(agent.evolution.version - 1, 1)}
+          </Button>
+        ) : null}
       </Disclosure>
-
-      {canBuild && agent.evolution?.rollbackAvailable ? (
-        <Button
-          disabled={busy}
-          onClick={() => void onRollback(agent)}
-          variant="ghost"
-        >
-          Go back to version {Math.max(agent.evolution.version - 1, 1)}
-        </Button>
-      ) : null}
     </aside>
   );
 }

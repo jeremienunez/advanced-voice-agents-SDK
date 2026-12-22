@@ -1,97 +1,115 @@
-/* One neutral ground, one action hue, one hue reserved for a live call.
-   The --studio-*-rgb triplets are also read by the WebGL scene. */
+/* A picture house: dark red velvet, title-card lettering, and one colour per
+   track. The --studio-*-rgb triplets are also read by the WebGL scene. */
 :root {
-  --font-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Gloock", Georgia, serif;
   --font-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
-  --text-xs: 12px;
-  --text-sm: 13px;
-  --text-md: 14px;
-  --text-lg: 16px;
-  --text-xl: 20px;
-  --text-2xl: 28px;
+  /* one place to refit every title when the display face changes */
+  --display-scale: 0.8;
+  --display-weight: 400;
+  --display-leading: 1.04;
+
+  --text-xs: 13px;
+  --text-sm: 14px;
+  --text-md: 15.5px;
+  --text-lg: 18px;
+  --text-xl: 24px;
+  --text-2xl: calc(46px * var(--display-scale));
+
+  /* the panel, the same in both themes */
+  --panel: #5a0f22;
+  --panel-deep: #25040c;
+  --on-panel: #fff3ec;
+  --on-panel-muted: #f0c3bd;
+  --panel-note: #f5b83d;
+  --panel-hover: #6d1a2f;
+  --panel-line: #853a4a;
+  --on-deep: #fff3ec;
+  --on-deep-muted: #e3b0ad;
+  --panel-deep-hover: #3d0915;
+  --slip: #fff3ec;
+  --slip-ink: #25040c;
+  --slip-text: #4c1a24;
+  --track-you: #fff3ec;
+  --track-voice: #ff6a3d;
+  --track-documents: #f5b83d;
+  --track-tools: #9fc9f5;
+  --track-memory: #f79bb8;
+  --track-failed: #ffc2ad;
+  --on-track: #25040c;
+  --on-live: #25040c;
+  --live-hover: #ff8661;
 
   --studio-bg: #ffffff;
-  --studio-rail: #f5f5f6;
   --studio-surface: #ffffff;
-  --studio-sunken: #f7f7f8;
-  --studio-hover: #efeff1;
-  --studio-line: #e4e4e8;
-  --studio-line-strong: #cdcdd4;
+  --studio-sunken: #fbf3f3;
+  --studio-hover: #f6e6e6;
+  --studio-line: #ecd8d9;
+  --studio-line-strong: #c79da2;
 
-  --studio-ink: #17171b;
-  --studio-text: #33333a;
-  --studio-muted: #63636e;
+  --studio-ink: #25040c;
+  --studio-text: #4c1a24;
+  --studio-muted: #7f4f58;
 
-  --studio-action: #3438d6;
-  --studio-action-hover: #2a2db8;
-  --studio-action-soft: #ececfd;
+  --studio-action: #7a1730;
+  --studio-action-hover: #5a0f22;
+  --studio-action-soft: #f6e1e2;
   --studio-on-action: #ffffff;
-  --studio-action-rgb: 52, 56, 214;
+  --studio-action-rgb: 122, 23, 48;
 
-  --studio-live: #d93a12;
-  --studio-live-soft: #fdece6;
+  --studio-live: #ff6a3d;
 
-  --studio-success: #17784a;
-  --studio-success-soft: #e6f4ec;
-  --studio-success-rgb: 23, 120, 74;
+  --studio-success: #1d6b4c;
+  --studio-success-soft: #dff2e8;
+  --studio-success-rgb: 29, 107, 76;
 
-  --studio-warning: #8f5a00;
-  --studio-warning-soft: #fbf1dc;
+  --studio-warning: #7d5300;
+  --studio-warning-soft: #fdeecb;
 
-  --studio-danger: #b8243f;
-  --studio-danger-soft: #fbe9ec;
-  --studio-danger-rgb: 184, 36, 63;
+  --studio-danger: #b52a0c;
+  --studio-danger-soft: #ffe5dd;
+  --studio-danger-rgb: 181, 42, 12;
 
-  /* The stage never follows the theme: the hologram is additive light. */
-  --stage-bg: #0d0d12;
-  --stage-line: #2a2a34;
-  --stage-raised: #1a1a22;
-  --stage-ink: #f3f3f7;
-  --stage-muted: #a3a3b2;
-  --stage-live: #ff6a3d;
-
-  --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 16px;
-  --shadow-pop: 0 12px 40px rgba(18, 18, 28, 0.18), 0 0 0 1px rgba(18, 18, 28, 0.06);
-  --ease: 180ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  --radius-sm: 3px;
+  --radius: 4px;
+  --radius-lg: 6px;
+  --shadow-pop: 0 14px 40px rgba(37, 4, 12, 0.32);
+  --ease: 160ms cubic-bezier(0.2, 0.7, 0.3, 1);
   color-scheme: light;
 }
 
 .studio-dark {
-  --studio-bg: #151518;
-  --studio-rail: #101012;
-  --studio-surface: #1c1c20;
-  --studio-sunken: #1b1b1f;
-  --studio-hover: #26262b;
-  --studio-line: #2c2c32;
-  --studio-line-strong: #45454e;
+  --panel: #4d0c1c;
 
-  --studio-ink: #f4f4f7;
-  --studio-text: #d3d3da;
-  --studio-muted: #a0a0ac;
+  --studio-bg: #16050a;
+  --studio-surface: #260b13;
+  --studio-sunken: #1f080f;
+  --studio-hover: #38131d;
+  --studio-line: #43202a;
+  --studio-line-strong: #7d4854;
 
-  --studio-action: #a0a4ff;
-  --studio-action-hover: #b9bcff;
-  --studio-action-soft: #26274a;
-  --studio-on-action: #14143a;
-  --studio-action-rgb: 160, 164, 255;
+  --studio-ink: #fff3ec;
+  --studio-text: #f0d8d6;
+  --studio-muted: #cf9fa2;
 
-  --studio-live: #ff7d54;
-  --studio-live-soft: #3d1f15;
+  --studio-action: #ffab8f;
+  --studio-action-hover: #ffc4b0;
+  --studio-action-soft: #4a1a26;
+  --studio-on-action: #25040c;
+  --studio-action-rgb: 255, 171, 143;
 
-  --studio-success: #63cf97;
-  --studio-success-soft: #16321f;
-  --studio-success-rgb: 99, 207, 151;
+  --studio-success: #8fdcb8;
+  --studio-success-soft: #14382b;
+  --studio-success-rgb: 143, 220, 184;
 
-  --studio-warning: #e8b35a;
-  --studio-warning-soft: #36290f;
+  --studio-warning: #f5b83d;
+  --studio-warning-soft: #3f2a10;
 
-  --studio-danger: #ff8a9e;
-  --studio-danger-soft: #3d1a22;
-  --studio-danger-rgb: 255, 138, 158;
+  --studio-danger: #ff9a80;
+  --studio-danger-soft: #4c1a18;
+  --studio-danger-rgb: 255, 154, 128;
 
-  --shadow-pop: 0 16px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-pop: 0 16px 48px rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }

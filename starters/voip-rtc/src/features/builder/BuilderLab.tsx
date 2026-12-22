@@ -8,8 +8,8 @@ import type {
   CompiledAgentSummary,
 } from "../../domain/builder/types.js";
 import { useBuilderLab } from "../../hooks/useBuilderLab.js";
-import { BuilderInspector } from "./components/BuilderInspector.js";
-import { BuilderStepRail } from "./components/BuilderStepRail.js";
+import { BuilderBoard } from "./components/BuilderBoard.js";
+import { BuilderChecks } from "./components/BuilderChecks.js";
 import { BuilderStepView } from "./components/BuilderStepView.js";
 
 export const BuilderLab = memo(function BuilderLab({
@@ -57,8 +57,10 @@ export const BuilderLab = memo(function BuilderLab({
 
   return (
     <section aria-busy={busy} className="builder">
-      <BuilderStepRail
+      <BuilderBoard
+        created={Boolean(builder.createdAgent)}
         current={step}
+        name={builder.draft?.identity.publicAgentName || builder.form.publicAgentName.trim()}
         onSelect={(target) => void goTo(target)}
         outcomes={outcomes}
         unlocked={builder.unlockedStep}
@@ -107,9 +109,8 @@ export const BuilderLab = memo(function BuilderLab({
             </Button>
           ) : null}
         </footer>
+        <BuilderChecks builder={builder} />
       </div>
-
-      <BuilderInspector builder={builder} />
     </section>
   );
 });

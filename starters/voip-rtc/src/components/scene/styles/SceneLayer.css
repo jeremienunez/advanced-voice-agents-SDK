@@ -6,7 +6,7 @@
   inset: 0;
   z-index: 0;
   display: none;
-  background: var(--stage-bg);
+  background: var(--panel);
   pointer-events: none;
 }
 

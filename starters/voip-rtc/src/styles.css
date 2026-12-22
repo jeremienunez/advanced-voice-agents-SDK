@@ -8,7 +8,7 @@
 @import "./features/agent-bank/styles/AgentSheet.css";
 @import "./features/builder/styles/BuilderLab.css";
 @import "./features/builder/styles/BuilderPanels.css";
-@import "./features/builder/styles/BuilderInspector.css";
+@import "./features/builder/styles/BuilderChecks.css";
 @import "./features/rtc/styles/CallScreen.css";
 @import "./features/rtc/styles/CallConversation.css";
 @import "./features/rtc/styles/CallControls.css";

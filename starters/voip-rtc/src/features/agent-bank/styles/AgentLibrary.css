@@ -1,14 +1,18 @@
-.libraryLayout {
+.library {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 372px);
-  align-items: start;
-  gap: 32px;
+  grid-template-columns: minmax(0, 1fr) clamp(330px, 34%, 460px);
+  height: 100%;
 }
 
 .libraryMain {
   display: grid;
-  gap: 12px;
+  align-content: start;
+  gap: 20px;
   min-width: 0;
+  overflow-y: auto;
+  --library-gutter: clamp(16px, 3vw, 40px);
+  padding: 32px var(--library-gutter) 48px;
 }
 
 .libraryTools {
@@ -53,9 +57,9 @@
 .agentRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 3px 20px;
+  gap: 3px 18px;
   width: 100%;
-  padding: 15px 14px;
+  padding: 16px 16px 16px 12px;
   border: 0;
   border-top: 1px solid var(--studio-line);
   background: transparent;
@@ -71,12 +75,25 @@
   background: var(--studio-sunken);
 }
 
+/* the selected agent takes the colour of its sheet and reaches it */
 .agentRow[aria-pressed="true"] {
-  background: var(--studio-action-soft);
+  width: calc(100% + var(--library-gutter));
+  padding-right: calc(16px + var(--library-gutter));
+  border-color: transparent;
+  background: var(--panel);
+  color: var(--on-panel);
+}
+
+.agentRow[aria-pressed="true"] :is(strong, em, .statusTag, .agentRowMeta) {
+  color: inherit;
 }
 
 .agentRow .statusTag {
   justify-self: end;
+}
+
+.agentRow .statusTag::before {
+  content: none;
 }
 
 .agentRowName {
@@ -89,8 +106,10 @@
 .agentRowName strong {
   overflow: hidden;
   color: var(--studio-ink);
-  font-size: 15px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: calc(30px * var(--display-scale));
+  font-weight: var(--display-weight);
+  line-height: 1.05;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -108,7 +127,7 @@
 }
 
 .agentRowMeta {
-  grid-column: 1 / -1;
+  grid-column: 1 / 3;
   display: flex;
   gap: 0;
   color: var(--studio-muted);
@@ -121,8 +140,19 @@
 }
 
 @media (max-width: 1080px) {
-  .libraryLayout {
+  .library {
     grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    height: auto;
+  }
+
+  .libraryMain {
+    overflow: visible;
+  }
+
+  .agentRow[aria-pressed="true"] {
+    width: 100%;
+    padding-right: 16px;
   }
 
   /* the selected agent stays on top: its actions are what you came for */
@@ -132,13 +162,9 @@
 }
 
 @media (max-width: 560px) {
-  .agentRow {
-    padding-inline: 4px;
-  }
-
   .agentRowIntent {
     display: -webkit-box;
-    grid-column: 1 / -1;
+    grid-column: 1 / 3;
     white-space: normal;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
