@@ -56,6 +56,7 @@
 }
 
 .reviewStep:disabled {
+  border-color: transparent;
   background: var(--panel-deep);
   color: var(--on-deep-muted);
 }

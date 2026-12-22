@@ -1,19 +1,14 @@
 import { Button } from "../../../components/ui/Button.js";
+import { MotionForm } from "../../../components/ui/MotionForm.js";
 import { TextareaField } from "../../../components/ui/TextareaField.js";
 import { TextField } from "../../../components/ui/TextField.js";
 import type { BuilderState } from "../../../hooks/useBuilderLab.js";
 import { BuilderModels } from "./BuilderModels.js";
 
 export function IdentityIntentPanel({ builder }: { builder: BuilderState }) {
-  const { busy, canAnalyze, form, updateField } = builder;
+  const { busy, form, updateField } = builder;
   return (
-    <form
-      className="builderForm"
-      onSubmit={(event) => {
-        event.preventDefault();
-        void builder.analyzeIntent();
-      }}
-    >
+    <MotionForm className="builderForm" onSubmit={() => void builder.analyzeIntent()}>
       <TextField
         label="Agent name"
         name="publicAgentName"
@@ -75,7 +70,7 @@ export function IdentityIntentPanel({ builder }: { builder: BuilderState }) {
       />
       <div className="panelActions">
         <Button
-          disabled={!canAnalyze || Boolean(busy)}
+          disabled={Boolean(busy)}
           type="submit"
           variant={builder.draft ? "default" : "primary"}
         >
@@ -84,6 +79,6 @@ export function IdentityIntentPanel({ builder }: { builder: BuilderState }) {
             : builder.draft ? "Draft the behavior again" : "Draft the behavior"}
         </Button>
       </div>
-    </form>
+    </MotionForm>
   );
 }

@@ -12,7 +12,12 @@
   color: var(--studio-ink);
   font-weight: 650;
   white-space: nowrap;
-  transition: background var(--ease), border-color var(--ease), color var(--ease);
+  transition: background var(--ease), border-color var(--ease), color var(--ease), scale 260ms var(--settle);
+}
+
+.btn:active:not(:disabled) {
+  scale: 0.975;
+  transition-duration: 70ms;
 }
 
 .btn:hover:not(:disabled) {
@@ -136,47 +141,84 @@
 }
 
 /* ─── Segmented choice ─── */
+@property --cut-left {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --cut-right {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 .segmented {
+  --segment: var(--studio-hover);
+  --on-segment: var(--studio-muted);
+  --chosen: var(--studio-surface);
+  --on-chosen: var(--studio-ink);
+  position: relative;
   display: inline-flex;
   gap: 2px;
   padding: 3px;
   border-radius: var(--radius);
-  background: var(--studio-hover);
+  background: var(--segment);
 }
 
-.segmented button {
+.segmented button,
+.segmentedCut span {
   display: inline-flex;
+  flex: 1 0 auto;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   min-height: 30px;
   padding: 0 11px;
   border: 0;
   border-radius: 2px;
   background: transparent;
-  color: var(--studio-muted);
+  color: var(--on-segment);
   font-size: var(--text-sm);
   font-weight: 550;
   white-space: nowrap;
 }
 
-.segmented button:hover {
-  color: var(--studio-ink);
+/* one inverted copy, cut to the choice: a letter changes colour exactly where
+   the edge passes, and the edge in front goes first */
+.segmentedCut {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--chosen);
+  clip-path: inset(3px var(--cut-right) 3px var(--cut-left) round 2px);
+  pointer-events: none;
 }
 
-.segmented button[aria-pressed="true"] {
-  background: var(--studio-surface);
-    color: var(--studio-ink);
+.segmentedCut span {
+  color: var(--on-chosen);
+}
+
+.segmented[data-move="right"] {
+  transition: --cut-right 170ms var(--glide), --cut-left 320ms var(--glide);
+}
+
+.segmented[data-move="left"] {
+  transition: --cut-left 170ms var(--glide), --cut-right 320ms var(--glide);
 }
 
 .segmented small {
-  color: var(--studio-muted);
+  opacity: 0.8;
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
 
 @media (pointer: coarse) {
   .btn,
-  .segmented button {
+  .segmented button,
+  .segmentedCut span {
     min-height: 44px;
   }
 

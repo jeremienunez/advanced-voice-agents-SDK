@@ -15,16 +15,10 @@
 }
 
 .callPanelTabs .segmented {
-  background: var(--panel-deep);
-}
-
-.callPanelTabs .segmented button {
-  color: var(--on-deep-muted);
-}
-
-.callPanelTabs .segmented button[aria-pressed="true"] {
-  background: var(--on-deep);
-  color: var(--panel-deep);
+  --segment: var(--panel-deep);
+  --on-segment: var(--on-deep-muted);
+  --chosen: var(--on-deep);
+  --on-chosen: var(--panel-deep);
 }
 
 .conversation,

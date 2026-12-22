@@ -1,5 +1,6 @@
 import { Button } from "../../../components/ui/Button.js";
 import { Facts } from "../../../components/ui/Facts.js";
+import { MotionForm } from "../../../components/ui/MotionForm.js";
 import { TextareaField } from "../../../components/ui/TextareaField.js";
 import type { BuilderState } from "../../../hooks/useBuilderLab.js";
 
@@ -11,7 +12,7 @@ export function PromptPlanPanel({ builder }: { builder: BuilderState }) {
   return (
     <div className="builderForm">
       {plan.questions.length > 0 ? (
-        <section className="panelSection">
+        <MotionForm className="panelSection" onSubmit={() => void builder.confirmPromptPlan()}>
           <h2>Questions for you</h2>
           <p>Leave one empty to accept what the builder assumed.</p>
           {plan.questions.map((question) => (
@@ -28,13 +29,13 @@ export function PromptPlanPanel({ builder }: { builder: BuilderState }) {
           <div className="panelActions">
             <Button
               disabled={Boolean(builder.busy)}
-              onClick={() => void builder.confirmPromptPlan()}
+              type="submit"
               variant="primary"
             >
               Save the answers
             </Button>
           </div>
-        </section>
+        </MotionForm>
       ) : null}
 
       <section className="panelSection">
