@@ -9,16 +9,23 @@ const PRESS_WINDOW_MS = 400;
 export function trackFieldRing(form: HTMLElement, ring: HTMLElement): () => void {
   let current: HTMLElement | null = null;
   let press: { x: number; y: number; at: number } | null = null;
+  let placed = "";
 
   const place = (field: HTMLElement, from: HTMLElement | null) => {
     const outer = form.getBoundingClientRect();
     const box = field.getBoundingClientRect();
+    const inset = [
+      box.top - outer.top + form.scrollTop - GAP,
+      outer.right - box.right - GAP,
+      outer.bottom - box.bottom - form.scrollTop - GAP,
+      box.left - outer.left - GAP,
+    ].map((side) => `${side}px`).join(" ");
+    /* already there: leave the movement under way alone */
+    if (inset === placed) return;
+    placed = inset;
     const down = from !== null && box.top >= from.getBoundingClientRect().top;
     ring.dataset.move = from === null ? "" : down ? "down" : "up";
-    ring.style.top = `${box.top - outer.top + form.scrollTop - GAP}px`;
-    ring.style.left = `${box.left - outer.left - GAP}px`;
-    ring.style.right = `${outer.right - box.right - GAP}px`;
-    ring.style.bottom = `${outer.bottom - box.bottom - form.scrollTop - GAP}px`;
+    ring.style.inset = inset;
   };
 
   const onPress = (event: PointerEvent) => {
@@ -30,12 +37,15 @@ export function trackFieldRing(form: HTMLElement, ring: HTMLElement): () => void
     if (!field.matches(FIELD)) return leave();
     place(field, current);
     const first = current === null;
+    if (current) observer.unobserve(current);
     current = field;
+    observer.observe(field);
     ring.dataset.on = "";
     if (first && press && performance.now() - press.at < PRESS_WINDOW_MS) openFrom(ring, press);
   };
 
   const leave = () => {
+    if (current) observer.unobserve(current);
     current = null;
     delete ring.dataset.on;
   };
@@ -44,7 +54,8 @@ export function trackFieldRing(form: HTMLElement, ring: HTMLElement): () => void
     if (!(event.relatedTarget instanceof Node) || !form.contains(event.relatedTarget)) leave();
   };
 
-  /* a message or a longer text moves the fields under the ring */
+  /* a message or a longer text moves the fields under the ring, and a text
+     area can be resized by hand */
   const observer = new ResizeObserver(() => {
     if (current) place(current, null);
   });
